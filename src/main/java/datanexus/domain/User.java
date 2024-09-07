@@ -1,4 +1,4 @@
-package com.example.loginauthapi.domain.user;
+package datanexus.domain;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -19,4 +19,6 @@ public class User {
     private String name;
     private String email;
     private String password;
+    private String currentSessionId;
+
 }

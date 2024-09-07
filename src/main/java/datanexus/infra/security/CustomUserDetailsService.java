@@ -1,7 +1,7 @@
-package com.example.loginauthapi.infra.security;
+package datanexus.infra.security;
 
-import com.example.loginauthapi.domain.user.User;
-import com.example.loginauthapi.repositories.UserRepository;
+import datanexus.domain.User;
+import datanexus.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

@@ -1,3 +1,3 @@
-package com.example.loginauthapi.dto;
+package datanexus.dto;
 
 public record ResponseDTO (String name, String token) { }

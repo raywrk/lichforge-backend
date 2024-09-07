@@ -1,13 +1,13 @@
-package com.example.loginauthapi;
+package datanexus;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class LoginAuthApiApplication {
+public class DatanexusApiApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(LoginAuthApiApplication.class, args);
+		SpringApplication.run(DatanexusApiApplication.class, args);
 	}
 
 }

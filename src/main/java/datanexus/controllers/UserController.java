@@ -1,4 +1,4 @@
-package com.example.loginauthapi.controllers;
+package datanexus.controllers;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
