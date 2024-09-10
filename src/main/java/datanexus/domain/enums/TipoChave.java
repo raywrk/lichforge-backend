@@ -1,0 +1,12 @@
+package datanexus.domain.enums;
+
+public enum TipoChave {
+    TEMPLATE_EMAIL_CADASTRO_USUARIO,
+    TEMPLATE_EMAIL_RESET_SENHA_USUARIO,
+
+    LAYOUT_EMPRESA,
+    LAYOUT_ORGANIZACAO,
+
+    AZURE_CREDENCIAIS,
+
+}

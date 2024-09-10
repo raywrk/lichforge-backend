@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Entity
 @Table(name = "users")
 @Getter
@@ -21,4 +23,17 @@ public class User {
     private String password;
     private String currentSessionId;
 
+    @ManyToOne
+    @JoinColumn(name = "organizacao_id")
+    private Organizacao organizacao;
+
+    @ManyToMany
+    @JoinTable(name = "usuario_empresa",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "empresa_id"))
+    private List<Empresa> empresas;
+
+    @ManyToOne
+    @JoinColumn(name = "perfil_acesso_id")
+    private PerfilAcesso perfilAcesso;
 }
