@@ -22,5 +22,11 @@ public class Configuracao {
     @JoinColumn(name = "empresa_id")
     private Empresa empresa;
 
+    @ManyToOne
+    @JoinColumn(name = "organizacao_id")
+    private Organizacao organizacao;
+
 
 }
+
+
