@@ -1,0 +1,107 @@
+package wrathbrasil.services.auth;
+import org.springframework.stereotype.Service;
+
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Base64;
+import java.util.Scanner;
+
+@Service
+public class AzerothSoapService {
+
+//    private final String host = "206.0.29.207"; // IP da VPS 206.0.29.207
+//    private final int port = 7878;              // porta SOAP
+//    private final String soapUser = "admin";    // usuário GM
+//    private final String soapPass = "rayfsrwttw19";    // senha GM rayfsrwttw19
+
+    private final String host = "127.0.0.1"; // IP da VPS 206.0.29.207
+    private final int port = 7878;              // porta SOAP
+    private final String soapUser = "admin";    // usuário GM
+    private final String soapPass = "admin";    // senha GM
+
+    public String createAccount(String username, String password) {
+
+        try {
+            String xml = "<SOAP-ENV:Envelope " +
+                    "xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\" " +
+                    "xmlns:SOAP-ENC=\"http://schemas.xmlsoap.org/soap/encoding/\" " +
+                    "xmlns:xsi=\"http://www.w3.org/1999/XMLSchema-instance\" " +
+                    "xmlns:xsd=\"http://www.w3.org/1999/XMLSchema\" " +
+                    "xmlns:ns1=\"urn:AC\">" +
+                    "<SOAP-ENV:Body>" +
+                    "<ns1:executeCommand>" +
+                    "<command>account create " + username + " " + password + "</command>" +
+                    "</ns1:executeCommand>" +
+                    "</SOAP-ENV:Body>" +
+                    "</SOAP-ENV:Envelope>";
+
+            URL url = new URL("http://" + host + ":" + port + "/");
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setDoOutput(true);
+
+            String auth = soapUser + ":" + soapPass;
+            String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+            conn.setRequestProperty("Authorization", "Basic " + encodedAuth);
+            conn.setRequestProperty("Content-Type", "application/xml");
+
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(xml.getBytes());
+            }
+
+            java.util.Scanner s = new java.util.Scanner(conn.getInputStream()).useDelimiter("\\A");
+            String response = s.hasNext() ? s.next() : "";
+            s.close();
+
+            return response;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Erro: " + e.getMessage();
+        }
+    }
+
+    private String getSoapUrl() {
+        return "http://" + host + ":" + port + "/";
+    }
+
+    public void sendItemToChar(String charName, Integer itemId) throws Exception {
+        // Comando do AC: .send items <nome> "Assunto" "Mensagem" <itemid>
+        String command = String.format("send items %s \"Loja Wrath Brasil\" \"Obrigado pela sua compra!\" %d", charName, itemId);
+        executeCommand(command);
+    }
+
+    public String executeCommand(String command) throws Exception {
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\" " +
+                "xmlns:ns1=\"urn:AC\">" +
+                "<SOAP-ENV:Body><ns1:executeCommand><command>" + command + "</command></ns1:executeCommand></SOAP-ENV:Body>" +
+                "</SOAP-ENV:Envelope>";
+
+        // Gerando a URL dinamicamente
+        URL url = new URL(getSoapUrl());
+
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("POST");
+        conn.setDoOutput(true);
+
+        String auth = soapUser + ":" + soapPass;
+        String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+        conn.setRequestProperty("Authorization", "Basic " + encodedAuth);
+        conn.setRequestProperty("Content-Type", "text/xml");
+
+        try (OutputStream os = conn.getOutputStream()) {
+            os.write(xml.getBytes());
+        }
+
+        if (conn.getResponseCode() != 200) {
+            throw new RuntimeException("Falha no SOAP: " + conn.getResponseMessage());
+        }
+
+        try (Scanner s = new Scanner(conn.getInputStream()).useDelimiter("\\A")) {
+            return s.hasNext() ? s.next() : "";
+        }
+    }
+
+}

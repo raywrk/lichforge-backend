@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<configuration status="warm" strict="true" monitoriInterval="30">
+    <properties>
+        <property name="filename">/logs/spring-boot-elk-demo.log</property>
+        <property name="defaultpattern">logdare=(%d{ISO8601})) thread=(%thread) level=(%level) loggerclass=(logger{36}) message=(%msg)%n</property>
+    </properties>
+</configuration>

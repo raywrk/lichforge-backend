@@ -1,0 +1,37 @@
+package wrathbrasil.controllers.auth;
+
+import wrathbrasil.domain.auth.AccountWrathBrasil;
+import wrathbrasil.dto.LoginRequestDTO;
+import wrathbrasil.dto.ResponseDTO;
+import wrathbrasil.infra.security.TokenService;
+import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AccountWrathBrasilRepository repository;
+    private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
+
+    @PostMapping("/login")
+    public ResponseEntity login(@RequestBody LoginRequestDTO body){
+        AccountWrathBrasil user = this.repository.findByEmail(body.email()).orElseThrow(() -> new RuntimeException("User not found"));
+        if(passwordEncoder.matches(body.password(), user.getPasswordHash())) {
+            String token = this.tokenService.generateToken(user);
+            return ResponseEntity.ok(new ResponseDTO(user.getFullName(), token));
+        }
+        return ResponseEntity.badRequest().build();
+    }
+
+
+}
