@@ -21,3 +21,6 @@ INSERT INTO cash_packages (id, title, points, price_brl) VALUES
                                                              ('brl-390', 'Pacote Mítico', 780, 390),
                                                              ('brl-450', 'Pacote Supremo', 900, 450),
                                                              ('brl-510', 'Pacote Titânico', 1020, 510);
+
+
+-- AUTH

@@ -28,3 +28,5 @@ CREATE TABLE payments (
 CREATE INDEX idx_payments_account_id ON payments(account_id);
 CREATE INDEX idx_payments_status ON payments(status);
 CREATE UNIQUE INDEX ux_payments_mp_id ON payments(mercado_pago_payment_id);
+
+-- AUTH

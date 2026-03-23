@@ -66,10 +66,11 @@ public class AzerothSoapService {
         return "http://" + host + ":" + port + "/";
     }
 
-    public void sendItemToChar(String charName, Integer itemId) throws Exception {
+    public String sendItemToChar(String charName, Integer itemId) throws Exception {
         // Comando do AC: .send items <nome> "Assunto" "Mensagem" <itemid>
         String command = String.format("send items %s \"Loja Wrath Brasil\" \"Obrigado pela sua compra!\" %d", charName, itemId);
-        executeCommand(command);
+        var result = executeCommand(command);
+        return result;
     }
 
     public String executeCommand(String command) throws Exception {
@@ -79,10 +80,13 @@ public class AzerothSoapService {
                 "<SOAP-ENV:Body><ns1:executeCommand><command>" + command + "</command></ns1:executeCommand></SOAP-ENV:Body>" +
                 "</SOAP-ENV:Envelope>";
 
-        // Gerando a URL dinamicamente
         URL url = new URL(getSoapUrl());
-
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+
+        // Configurações de segurança para a API não ficar pendurada
+        conn.setConnectTimeout(5000); // 5 segundos para conectar
+        conn.setReadTimeout(5000);    // 5 segundos para o AC responder
+
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
 
@@ -96,12 +100,62 @@ public class AzerothSoapService {
         }
 
         if (conn.getResponseCode() != 200) {
-            throw new RuntimeException("Falha no SOAP: " + conn.getResponseMessage());
+            throw new RuntimeException("Falha na conexão SOAP: " + conn.getResponseMessage());
         }
 
+        String fullResponse;
         try (Scanner s = new Scanner(conn.getInputStream()).useDelimiter("\\A")) {
-            return s.hasNext() ? s.next() : "";
+            fullResponse = s.hasNext() ? s.next() : "";
         }
+
+        // EXTRAÇÃO DO RESULTADO: O AC responde dentro de <result>...</result>
+        String cleanResult = extractSoapResult(fullResponse);
+
+        // VALIDAÇÃO: Se o console disse que o player não existe, a gente barra aqui!
+        if (cleanResult.toLowerCase().contains("player not found") || cleanResult.toLowerCase().contains("error")) {
+            throw new RuntimeException("Erro no servidor de jogo: " + cleanResult);
+        }
+
+        return cleanResult;
     }
+
+    private String extractSoapResult(String xml) {
+        if (xml != null && xml.contains("<result>") && xml.contains("</result>")) {
+            return xml.substring(xml.indexOf("<result>") + 8, xml.indexOf("</result>"));
+        }
+        return xml; // Retorna o bruto se falhar na extração
+    }
+
+//    public String executeCommand(String command) throws Exception {
+//        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+//                "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\" " +
+//                "xmlns:ns1=\"urn:AC\">" +
+//                "<SOAP-ENV:Body><ns1:executeCommand><command>" + command + "</command></ns1:executeCommand></SOAP-ENV:Body>" +
+//                "</SOAP-ENV:Envelope>";
+//
+//        // Gerando a URL dinamicamente
+//        URL url = new URL(getSoapUrl());
+//
+//        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+//        conn.setRequestMethod("POST");
+//        conn.setDoOutput(true);
+//
+//        String auth = soapUser + ":" + soapPass;
+//        String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+//        conn.setRequestProperty("Authorization", "Basic " + encodedAuth);
+//        conn.setRequestProperty("Content-Type", "text/xml");
+//
+//        try (OutputStream os = conn.getOutputStream()) {
+//            os.write(xml.getBytes());
+//        }
+//
+//        if (conn.getResponseCode() != 200) {
+//            throw new RuntimeException("Falha no SOAP: " + conn.getResponseMessage());
+//        }
+//
+//        try (Scanner s = new Scanner(conn.getInputStream()).useDelimiter("\\A")) {
+//            return s.hasNext() ? s.next() : "";
+//        }
+//    }
 
 }
