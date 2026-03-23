@@ -22,8 +22,7 @@ public class CorsConfig implements WebMvcConfigurer {
         config.setAllowedOriginPatterns(List.of(
                 "http://localhost:4200", // Porta padrão do Angular
                 "https://wrathbrasil.com.br",
-                "https://feb0-2804-1b1-fd03-272-d95f-816d-d6dd-e6e4.ngrok-free.app",
-                "https://*.ngrok-free.app"
+                "https://www.wrathbrasil.shop"
         ));
 
         config.setAllowedHeaders(List.of("*"));
