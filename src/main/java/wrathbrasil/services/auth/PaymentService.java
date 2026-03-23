@@ -77,9 +77,9 @@ public class PaymentService {
         );
 
         PreferenceBackUrlsRequest backUrls = PreferenceBackUrlsRequest.builder()
-                .success("https://feb0-2804-1b1-fd03-272-d95f-816d-d6dd-e6e4.ngrok-free.app/comprar-cash/success") // URL do seu Angular para sucesso
-                .pending("https://feb0-2804-1b1-fd03-272-d95f-816d-d6dd-e6e4.ngrok-free.app/comprar-cash?status=pending") // URL para boleto/pix aguardando
-                .failure("https://feb0-2804-1b1-fd03-272-d95f-816d-d6dd-e6e4.ngrok-free.app/comprar-cash?status=error")   // URL caso o cara cancele ou dê erro
+                .success("https://www.wrathbrasil.shop/comprar-cash/success") // URL do seu Angular para sucesso
+                .pending("https://www.wrathbrasil.shop/comprar-cash?status=pending") // URL para boleto/pix aguardando
+                .failure("https://www.wrathbrasil.shop/comprar-cash?status=error")   // URL caso o cara cancele ou dê erro
                 .build();
 
         PreferencePaymentMethodsRequest paymentMethods = PreferencePaymentMethodsRequest.builder()
@@ -98,7 +98,7 @@ public class PaymentService {
                 .items(List.of(item))
                 .paymentMethods(paymentMethods) // <--- Adiciona as restrições aqui
                 .externalReference(payment.getId().toString())
-                .notificationUrl("https://8a87-2804-1b1-fd03-272-d95f-816d-d6dd-e6e4.ngrok-free.app/webhook/mercadopago")
+                .notificationUrl("https://wrathbrasil-brasil-backend-production.up.railway.app/webhook/mercadopago")
                 .backUrls(backUrls)
                 .autoReturn("approved")
                 .build();
