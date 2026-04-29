@@ -33,7 +33,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
             Long lastTime = lastRequestTime.get(key);
 
-            if (lastTime != null && (now - lastTime) < 2000) {
+            if (lastTime != null && (now - lastTime) < 3000) {
                 response.setStatus(429);
                 response.getWriter().write("Muitas requisições para este endpoint.");
                 return;
