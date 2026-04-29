@@ -23,21 +23,56 @@ public class RateLimitFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String token = request.getHeader("Authorization");
+        String endpoint = request.getRequestURI(); // pega o caminho da requisição
 
         long now = System.currentTimeMillis();
 
         if (token != null) {
-            Long lastTime = lastRequestTime.get(token);
 
-            if (lastTime != null && (now - lastTime) < 1000) {
+            String key = token + ":" + request.getMethod() + ":" + endpoint;
+
+            Long lastTime = lastRequestTime.get(key);
+
+            if (lastTime != null && (now - lastTime) < 2000) {
                 response.setStatus(429);
-                response.getWriter().write("Muitas requisições.");
+                response.getWriter().write("Muitas requisições para este endpoint.");
                 return;
             }
 
-            lastRequestTime.put(token, now);
+            lastRequestTime.put(key, now);
         }
 
         filterChain.doFilter(request, response);
     }
 }
+
+//@Component
+//public class RateLimitFilter extends OncePerRequestFilter {
+//
+//    private final Map<String, Long> lastRequestTime = new ConcurrentHashMap<>();
+//
+//    @Override
+//    protected void doFilterInternal(HttpServletRequest request,
+//                                    HttpServletResponse response,
+//                                    FilterChain filterChain)
+//            throws ServletException, IOException {
+//
+//        String token = request.getHeader("Authorization");
+//
+//        long now = System.currentTimeMillis();
+//
+//        if (token != null) {
+//            Long lastTime = lastRequestTime.get(token);
+//
+//            if (lastTime != null && (now - lastTime) < 1000) {
+//                response.setStatus(429);
+//                response.getWriter().write("Muitas requisições.");
+//                return;
+//            }
+//
+//            lastRequestTime.put(token, now);
+//        }
+//
+//        filterChain.doFilter(request, response);
+//    }
+//}
