@@ -8,5 +8,7 @@ CREATE TABLE shop_history (
                               status VARCHAR(20)
 );
 
+ALTER TABLE shop_history
+    ADD COLUMN soap_response TEXT;
 
 -- AUTH

@@ -4,18 +4,26 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import wrathbrasil.domain.characters.ItemInstance;
+import wrathbrasil.domain.characters.Mail;
+import wrathbrasil.domain.characters.MailItems;
 import wrathbrasil.domain.auth.AccountWrathBrasil;
 import wrathbrasil.domain.auth.ShopHistory;
 import wrathbrasil.domain.auth.ShopItems;
 import wrathbrasil.dto.ShopCategoryResponse;
 import wrathbrasil.dto.ShopItemResponse;
+import wrathbrasil.exceptions.RegraNegocioException;
 import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
 import wrathbrasil.repositories.auth.ShopCategoryRepository;
-import wrathbrasil.repositories.auth.ShopHistoryRepository;
 import wrathbrasil.repositories.auth.ShopItemsRepository;
+import wrathbrasil.repositories.characters.ItemInstanceRepository;
+import wrathbrasil.repositories.characters.MailItemsRepository;
+import wrathbrasil.repositories.characters.MailRepository;
+import wrathbrasil.repositories.characters.PlayerCharacterRepository;
 import wrathbrasil.services.auth.AzerothSoapService;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ShopService {
@@ -33,6 +41,11 @@ public class ShopService {
 
     @Autowired
     private ShopItemsRepository itemRepository;
+
+    @Autowired private ItemInstanceRepository itemInstanceRepo;
+    @Autowired private MailRepository mailRepo;
+    @Autowired private MailItemsRepository mailItemsRepo;
+    @Autowired private PlayerCharacterRepository playerCharacterRepository;
 
     // 🔹 LISTAR CATEGORIAS
     @Transactional("authTransactionManager")
@@ -68,8 +81,8 @@ public class ShopService {
     @Transactional("authTransactionManager")
     public void processPurchase(Long accountId, String charName, Integer itemId) throws Exception {
 
-        AccountWrathBrasil account = accountRepository.findById(accountId)
-                .orElseThrow(() -> new RuntimeException("Conta não encontrada."));
+        AccountWrathBrasil account = accountRepository.findByIdForUpdate(accountId)
+                .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
 
         ShopItems item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new RuntimeException("Item não encontrado."));
@@ -105,5 +118,128 @@ public class ShopService {
                 throw new RuntimeException("Falha na entrega do item. Os pontos não foram debitados.");
             }
         }
+    }
+
+    @Transactional("charactersTransactionManager")
+    public Long characterId (String charName) {
+        Long chararacterId = playerCharacterRepository.findGuidByName(charName)
+                .orElseThrow(() -> new RuntimeException("Personagem não encontrado."));
+        return chararacterId;
+    }
+
+//    @Transactional("authTransactionManager")
+//    public void processPurchaseDirect(Long accountId, String charName, Integer itemId) throws Exception {
+//
+//        Long charId = characterId(charName);
+//
+//        String mensagemImersiva = "Saudações, Herói de Azeroth!\n\n" +
+//                "Seu pedido foi processado com sucesso pelos nossos batedores.\n" +
+//                "O item solicitado foi anexado a esta correspondência e já está pronto para o uso.\n\n" +
+//                "Que este equipamento o auxilie em suas conquistas na Cidadela da Coroa de Gelo!\n\n" +
+//                "Atenciosamente,\n" +
+//                "Equipe Wrath Brasil.";
+//
+//        sendDirectMail(
+//                charId,
+//                itemId,
+//                "Encomenda da Loja: Wrath Brasil", // Assunto mais "oficial"
+//                mensagemImersiva
+//        );
+//
+//        // historyService.save(...)
+//    }
+
+
+    @Transactional
+    public void processPurchaseDirect(Long accountId, String charName, Integer itemId) {
+
+//        AccountWrathBrasil account = accountRepository.findById(accountId)
+//                .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
+
+        AccountWrathBrasil account = accountRepository.findByIdForUpdate(accountId)
+                .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
+
+        ShopItems item = itemRepository.findById(itemId)
+                .orElseThrow(() -> new RegraNegocioException("Item não encontrado."));
+
+//        if (Boolean.FALSE.equals(item.getIsActive())) {
+//            throw new RuntimeException("Item indisponível.");
+//        }
+
+        int preco = item.getWbPoints();
+
+        if (account.getWbPoints() < preco) {
+            throw new RegraNegocioException("Saldo insuficiente.");
+        }
+
+        Long charId = characterId(charName);
+
+        ShopHistory history = new ShopHistory(accountId, charName, itemId, preco);
+
+        try {
+            String mensagem = buildMailMessage();
+
+            sendDirectMail(
+                    charId,
+                    itemId,
+                    "Encomenda da Loja: Wrath Brasil",
+                    mensagem
+            );
+
+            account.setWbPoints(account.getWbPoints() - preco);
+            accountRepository.save(account);
+
+            history.setStatus("SUCCESS");
+            history.setSoapResponse("DELIVERED VIA DIRECT MAIL");
+
+        } catch (Exception e) {
+            history.setStatus("FAILED");
+            history.setSoapResponse(e.getMessage());
+
+            throw new RegraNegocioException("Erro ao enviar item: " + e.getMessage());
+        } finally {
+            historyService.saveIndependent(history);
+        }
+    }
+
+    private String buildMailMessage() {
+        return "Saudações, Herói de Azeroth!\n\n" +
+                "Seu pedido foi processado com sucesso.\n" +
+                "O item já está anexado a esta correspondência.\n\n" +
+                "Boa sorte em suas batalhas!\n\n" +
+                "Equipe Wrath Brasil.";
+    }
+
+    @Transactional(value = "charactersTransactionManager", propagation = Propagation.REQUIRES_NEW)
+    public void sendDirectMail(Long charGuid, Integer itemEntry, String subject, String body) {
+
+        Long nextItemGuid = Optional.ofNullable(itemInstanceRepo.getMaxGuid()).orElse(0L) + 1;
+        Long nextMailId = Optional.ofNullable(mailRepo.getMaxId()).orElse(0L) + 1;
+
+        // 2. Cria o Item com ID manual
+        ItemInstance item = new ItemInstance();
+        item.setGuid(nextItemGuid);
+        item.setItemEntry(itemEntry);
+        item.setOwner_guid(0L);
+        itemInstanceRepo.save(item);
+
+        // 3. Cria o Mail com ID manual
+        Mail mail = new Mail();
+        mail.setId(nextMailId);
+        mail.setSender(1);
+        mail.setStationery(61);
+        mail.setReceiver(charGuid);
+        mail.setSubject(subject);
+        mail.setBody(body);
+
+        long nowInSeconds = System.currentTimeMillis() / 1000;
+        mail.setDeliver_time(nowInSeconds); // Aqui não pode ser nulo!
+        mail.setExpire_time(nowInSeconds + (30 * 24 * 60 * 60)); // 30 dias
+        // ... set times ...
+        mailRepo.save(mail);
+
+        // 4. Vincula
+        MailItems mailItem = new MailItems(nextItemGuid, nextMailId, charGuid);
+        mailItemsRepo.save(mailItem);
     }
 }

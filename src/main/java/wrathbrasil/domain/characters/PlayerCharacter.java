@@ -12,7 +12,7 @@ public class PlayerCharacter {
 
     @Id
     @Column(name = "guid")
-    private Long id;
+    private Long guid;
 
     @Column(name = "account")
     private Long accountId;

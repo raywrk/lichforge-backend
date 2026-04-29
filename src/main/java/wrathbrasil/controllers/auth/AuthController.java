@@ -3,6 +3,7 @@ package wrathbrasil.controllers.auth;
 import wrathbrasil.domain.auth.AccountWrathBrasil;
 import wrathbrasil.dto.LoginRequestDTO;
 import wrathbrasil.dto.ResponseDTO;
+import wrathbrasil.exceptions.RegraNegocioException;
 import wrathbrasil.infra.security.TokenService;
 import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,12 +27,15 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody LoginRequestDTO body){
         AccountWrathBrasil user = this.repository.findByEmail(body.email()).orElseThrow(() -> new RuntimeException("User not found"));
+        if(!user.getConfirmed()){
+            throw new RegraNegocioException("Conta não confirmada");
+        }
+
         if(passwordEncoder.matches(body.password(), user.getPasswordHash())) {
             String token = this.tokenService.generateToken(user);
-            return ResponseEntity.ok(new ResponseDTO(user.getId(), user.getFullName(), token));
+            return ResponseEntity.ok(new ResponseDTO(user.getId(), user.getFullName(), token, user.getAccountId()));
         }
         return ResponseEntity.badRequest().build();
     }
-
 
 }

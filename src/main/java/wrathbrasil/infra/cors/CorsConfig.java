@@ -21,6 +21,7 @@ public class CorsConfig implements WebMvcConfigurer {
         // Use allowedOrigins se não precisar de wildcards, ou patterns como você fez:
         config.setAllowedOriginPatterns(List.of(
                 "http://localhost:4200", // Porta padrão do Angular
+                "http://localhost:52140",
                 "https://wrathbrasil.com.br",
                 "https://www.wrathbrasil.shop"
         ));

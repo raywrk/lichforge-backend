@@ -29,6 +29,16 @@ public class SecurityFilter extends OncePerRequestFilter {
         var token = this.recoverToken(request);
         var login = tokenService.validateToken(token);
 
+//        String origin = request.getHeader("Origin");
+//
+//        if (origin != null &&
+//                !origin.contains("wrathbrasil.com.br") &&
+//                !origin.contains("wrathbrasil.shop")) {
+//
+//            response.setStatus(403);
+//            return;
+//        }
+
         if(login != null){
             AccountWrathBrasil user = userRepository.findByEmail(login).orElseThrow(() -> new RuntimeException("User Not Found"));
 

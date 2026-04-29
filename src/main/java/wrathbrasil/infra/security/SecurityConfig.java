@@ -27,6 +27,12 @@ public class SecurityConfig {
     SecurityFilter securityFilter;
 
     @Autowired
+    ConcurrentRequestFilter concurrentRequestFilter;
+
+    @Autowired
+    RateLimitFilter rateLimitFilter;
+
+    @Autowired
     private CorsConfigurationSource corsConfigurationSource;
 
     @Bean
@@ -44,7 +50,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(concurrentRequestFilter, UsernamePasswordAuthenticationFilter.class);
+//                .addFilterBefore(concurrentRequestFilter, SecurityFilter.class);
 
         return http.build();
     }

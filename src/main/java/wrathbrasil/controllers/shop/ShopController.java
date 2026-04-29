@@ -3,6 +3,7 @@ package wrathbrasil.controllers.shop;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import wrathbrasil.domain.dto.ApiResponse;
 import wrathbrasil.dto.PurchaseRequest;
 import wrathbrasil.services.auth.AccountWrathBrasilService;
 import wrathbrasil.services.shop.ShopService;
@@ -18,6 +19,60 @@ public class ShopController {
 
     @Autowired
     private AccountWrathBrasilService accountWrathBrasilService;
+
+//    @PostMapping("/direct-checkout")
+//    public ResponseEntity<?> directCheckout(@RequestBody PurchaseRequest request) {
+//        try {
+//            // Chamando a nova lógica que busca IDs, valida pontos e insere nas tabelas mail
+//            shopService.processPurchaseDirect(
+//                    request.accountId(),
+//                    request.charName(),
+//                    request.itemId()
+//            );
+//
+//            return ResponseEntity.ok(Map.of(
+//                    "status", "SUCCESS",
+//                    "message", "Compra processada via Direct DB! Verifique o correio (pode ser necessário relogar)."
+//            ));
+//
+//        } catch (RuntimeException e) {
+//            // Erros de "Saldo insuficiente" ou "Personagem não encontrado"
+//            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+//        } catch (Exception e) {
+//            // Erros inesperados de banco de dados
+//            return ResponseEntity.internalServerError().body(Map.of("error", "Erro interno: " + e.getMessage()));
+//        }
+//    }
+
+    @PostMapping("/direct-checkout")
+    public ResponseEntity<ApiResponse> directCheckout(@RequestBody PurchaseRequest request) {
+
+        shopService.processPurchaseDirect(
+                request.accountId(),
+                request.charName(),
+                request.itemId()
+        );
+
+        return ResponseEntity.ok(
+                new ApiResponse("SUCCESS", "Item enviado com sucesso! Verifique o correio.")
+        );
+    }
+
+    @PostMapping("/checkout")
+    public ResponseEntity<?> checkout(@RequestBody PurchaseRequest request) {
+        try {
+            shopService.processPurchase(
+                    request.accountId(),
+                    request.charName(),
+                    request.itemId()
+            );
+
+            return ResponseEntity.ok(Map.of("message", "Compra realizada! Verifique seu correio no jogo."));
+
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
 
     // 🔹 GET CATEGORIES
     @GetMapping("/categories")
@@ -46,22 +101,5 @@ public class ShopController {
         Integer balance = accountWrathBrasilService.getBalance(accountId);
         return ResponseEntity.ok(Map.of("wbPoints", balance));
     }
-
-    @PostMapping("/checkout")
-    public ResponseEntity<?> checkout(@RequestBody PurchaseRequest request) {
-        try {
-            shopService.processPurchase(
-                    request.accountId(),
-                    request.charName(),
-                    request.itemId()
-            );
-
-            return ResponseEntity.ok(Map.of("message", "Compra realizada! Verifique seu correio no jogo."));
-
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
-    }
-
 
 }
