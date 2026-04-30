@@ -26,11 +26,11 @@ public class SecurityConfig {
     @Autowired
     SecurityFilter securityFilter;
 
-    @Autowired
-    ConcurrentRequestFilter concurrentRequestFilter;
-
-    @Autowired
-    RateLimitFilter rateLimitFilter;
+//    @Autowired
+//    ConcurrentRequestFilter concurrentRequestFilter;
+//
+//    @Autowired
+//    RateLimitFilter rateLimitFilter;
 
     @Autowired
     private CorsConfigurationSource corsConfigurationSource;
