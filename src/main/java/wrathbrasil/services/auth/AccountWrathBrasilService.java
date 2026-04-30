@@ -49,6 +49,7 @@ public class AccountWrathBrasilService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
+    @Transactional
     public AccountWrathBrasil createPendingAccount(RegisterRequest request) {
 
         if (repository.findByUsername(request.getUsername()).isPresent()) {
@@ -72,6 +73,7 @@ public class AccountWrathBrasilService {
         return repository.save(pending);
     }
 
+    @Transactional
     public String confirmAccount(String token) throws Exception {
         Optional<AccountWrathBrasil> opt = repository.findByToken(token);
         if (opt.isEmpty()) {
