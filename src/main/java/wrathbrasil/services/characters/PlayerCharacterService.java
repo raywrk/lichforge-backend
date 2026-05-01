@@ -17,4 +17,10 @@ public class PlayerCharacterService {
     public List<PlayerCharacter> listByAccount(Long accountId) {
         return characterRepository.findByAccountId(accountId);
     }
+
+    @Transactional(readOnly = true, transactionManager = "charactersTransactionManager")
+    public long countOnlinePlayers() {
+        return characterRepository.countByOnline(1);
+    }
+
 }

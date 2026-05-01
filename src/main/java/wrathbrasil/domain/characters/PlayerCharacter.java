@@ -26,6 +26,9 @@ public class PlayerCharacter {
     private Integer level;
     private Integer gender;
 
+    @Column(name = "online")
+    private Integer online;
+
     // Métodos auxiliares para o Front Angular do Wrath Brasil
     public String getClassName() {
         return switch (this.classId) {

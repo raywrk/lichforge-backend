@@ -16,4 +16,5 @@ public interface PlayerCharacterRepository extends JpaRepository<PlayerCharacter
     @Query(value = "SELECT p.guid FROM characters p WHERE p.name = :name", nativeQuery = true)
     Optional<Long> findGuidByName(@Param("name") String name);
 
+    long countByOnline(Integer online);
 }
