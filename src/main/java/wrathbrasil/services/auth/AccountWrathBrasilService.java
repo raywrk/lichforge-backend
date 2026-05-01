@@ -73,7 +73,6 @@ public class AccountWrathBrasilService {
         return repository.save(pending);
     }
 
-    @Transactional
     public String confirmAccount(String token) throws Exception {
         Optional<AccountWrathBrasil> opt = repository.findByToken(token);
         if (opt.isEmpty()) {
