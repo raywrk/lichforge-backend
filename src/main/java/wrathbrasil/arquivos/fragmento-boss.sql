@@ -26,7 +26,7 @@ where entry in (50274, 100001)
 
 select * from creature_template ct where entry  = 90000
 
-    INSERT INTO creature_template
+INSERT INTO creature_template
 (entry, name, subname, minlevel, maxlevel, faction, npcflag, scale, unit_class)
 VALUES
     (90000, "Lich King - Wrath Brasil", "Itens Premium", 80, 80, 35, 1, 1, 1);

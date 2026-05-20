@@ -97,6 +97,10 @@ public class AccountWrathBrasilService {
                 pending.getUsername().toUpperCase()
         );
 
+        Optional<Account> vip = accountRepository.findByUsername(
+                pending.getUsername().toUpperCase()
+        );
+
         if (acc.isEmpty()) {
             throw new RuntimeException("Conta criada mas ID não encontrado.");
         }
