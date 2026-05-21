@@ -1,3 +1,6 @@
+select * from gameobject_template gt where entry  = 500000
+insert into gameobject_template (entry, type, displayId, name, IconName, `size`)values(500000, 10, 47s13, Portal de Viagem Inicial, Taxi, 0,1)
+
 
 -- Insert para a tabela creature sem o campo GUID (Auto-incremento)
 INSERT INTO `creature`

@@ -60,7 +60,7 @@ select * from creature_loot_template
 where Comment like '%The Lich King%'
 
 -- Para 25 Normal
-    INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Chance`, `LootMode`, `Comment`) VALUES (37958, 100001, 25, 1, 'Lord Marrowgar (2) - Fragmento Frostmourne');
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Chance`, `LootMode`, `Comment`) VALUES (37958, 100001, 25, 1, 'Lord Marrowgar (2) - Fragmento Frostmourne');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Chance`, `LootMode`, `Comment`) VALUES (38296, 100001, 25, 1, 'Lady Deathwhisper (2) - Fragmento Frostmourne');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Chance`, `LootMode`, `Comment`) VALUES (37505, 100001, 50, 1, 'Festergut (2) - Fragmento Frostmourne');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Chance`, `LootMode`, `Comment`) VALUES (38549, 100001, 50, 1, 'Rotface (2) - Fragmento Frostmourne');
