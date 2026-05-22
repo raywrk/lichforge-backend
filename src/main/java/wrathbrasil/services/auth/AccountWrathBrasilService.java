@@ -69,6 +69,7 @@ public class AccountWrathBrasilService {
         pending.setBirthDate(request.getBirthDate());
         pending.setToken(generateToken());
         pending.setConfirmed(false);
+        pending.setEmailSent(false);
         pending.setStatus(EAccountStatus.ATIVO);
         return repository.save(pending);
     }

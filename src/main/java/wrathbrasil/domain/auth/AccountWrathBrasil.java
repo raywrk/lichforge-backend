@@ -48,8 +48,11 @@ public class AccountWrathBrasil {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @Column(nullable = false)
+    @Column(name = "confirmed")
     private Boolean confirmed = false;
+
+    @Column(name = "email_sent")
+    private Boolean emailSent = false;
 
     @Column(name = "account_id")
     private Long accountId;
