@@ -13,6 +13,8 @@ import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
 import wrathbrasil.repositories.exeptions.UsernameAlreadyExistsException;
 
 import java.security.SecureRandom;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Optional;
 
@@ -117,9 +119,10 @@ public class AccountWrathBrasilService {
         vip.setId(savedAccount.getId());
 
         vip.setSubscriptionDate(
-                System.currentTimeMillis() + (30L * 24 * 60 * 60 * 1000)
+                Instant.now()
+                        .plus(30, ChronoUnit.DAYS)
+                        .getEpochSecond()
         );
-
         accountVipRepository.save(vip);
         return savedAccount;
     }
