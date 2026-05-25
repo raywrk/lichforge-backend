@@ -55,34 +55,6 @@ public class AccountWrathBrasilService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-//    @Transactional
-//    public AccountWrathBrasil createPendingAccount(RegisterRequest request) {
-//
-//        if (repository.findByUsername(request.getUsername()).isPresent()) {
-//            throw new UsernameAlreadyExistsException("Usuário já existe!");
-//        }
-//
-//        if (repository.findByEmail(request.getEmail()).isPresent()) {
-//            throw new UsernameAlreadyExistsException("E-mail já cadastrado!");
-//        }
-//
-//        AccountWrathBrasil pending = new AccountWrathBrasil();
-//        pending.setUsername(request.getUsername());
-//        pending.setPasswordHash(passwordEncoder.encode(request.getPassword()));
-//        pending.setPasswordPlain(request.getPassword());
-//        pending.setEmail(request.getEmail());
-//        pending.setFullName(request.getFullName());
-//        pending.setBirthDate(request.getBirthDate());
-//        pending.setToken(generateToken());
-//        pending.setConfirmed(false);
-//        pending.setEmailSent(false);
-//        pending.setStatus(EAccountStatus.ATIVO);
-//        pending.setWbPoints(100L);
-//        pending.setOnlinePoints(0L);
-//        pending.setWeekPoints(0L);
-//        return repository.save(pending);
-//    }
-
     @Transactional
     public AccountWrathBrasil createPendingAccount(RegisterRequest request) {
 
@@ -102,30 +74,58 @@ public class AccountWrathBrasilService {
         pending.setFullName(request.getFullName());
         pending.setBirthDate(request.getBirthDate());
         pending.setToken(generateToken());
-
         pending.setConfirmed(false);
         pending.setEmailSent(false);
         pending.setStatus(EAccountStatus.ATIVO);
-
         pending.setWbPoints(100L);
         pending.setOnlinePoints(0L);
         pending.setWeekPoints(0L);
-
-        // salva conta
-        AccountWrathBrasil savedAccount = repository.save(pending);
-
-        AccountVip vip = new AccountVip();
-
-        vip.setId(savedAccount.getId());
-
-        vip.setSubscriptionDate(
-                Instant.now()
-                        .plus(30, ChronoUnit.DAYS)
-                        .getEpochSecond()
-        );
-        accountVipRepository.save(vip);
-        return savedAccount;
+        return repository.save(pending);
     }
+
+//    @Transactional
+//    public AccountWrathBrasil createPendingAccount(RegisterRequest request) {
+//
+//        if (repository.findByUsername(request.getUsername()).isPresent()) {
+//            throw new UsernameAlreadyExistsException("Usuário já existe!");
+//        }
+//
+//        if (repository.findByEmail(request.getEmail()).isPresent()) {
+//            throw new UsernameAlreadyExistsException("E-mail já cadastrado!");
+//        }
+//
+//        AccountWrathBrasil pending = new AccountWrathBrasil();
+//        pending.setUsername(request.getUsername());
+//        pending.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+//        pending.setPasswordPlain(request.getPassword());
+//        pending.setEmail(request.getEmail());
+//        pending.setFullName(request.getFullName());
+//        pending.setBirthDate(request.getBirthDate());
+//        pending.setToken(generateToken());
+//
+//        pending.setConfirmed(false);
+//        pending.setEmailSent(false);
+//        pending.setStatus(EAccountStatus.ATIVO);
+//
+//        pending.setWbPoints(100L);
+//        pending.setOnlinePoints(0L);
+//        pending.setWeekPoints(0L);
+//
+//        // salva conta
+//        AccountWrathBrasil savedAccount = repository.save(pending);
+//
+//        AccountVip vip = new AccountVip();
+//
+//        vip.setId(savedAccount.getId());
+//
+//        vip.setSubscriptionDate(
+//                Instant.now()
+//                        .plus(30, ChronoUnit.DAYS)
+//                        .getEpochSecond()
+//        );
+//        accountVipRepository.save(vip);
+//        return savedAccount;
+//    }
 
     public String confirmAccount(String token) throws Exception {
         Optional<AccountWrathBrasil> opt = repository.findByToken(token);
@@ -151,9 +151,9 @@ public class AccountWrathBrasilService {
                 pending.getUsername().toUpperCase()
         );
 
-        Optional<Account> vip = accountRepository.findByUsername(
-                pending.getUsername().toUpperCase()
-        );
+//        Optional<Account> vip = accountRepository.findByUsername(
+//                pending.getUsername().toUpperCase()
+//        );
 
         if (acc.isEmpty()) {
             throw new RuntimeException("Conta criada mas ID não encontrado.");
@@ -161,9 +161,17 @@ public class AccountWrathBrasilService {
 
         pending.setAccountId(acc.get().getId());
         pending.setConfirmed(true);
-
         repository.save(pending);
 
+        AccountVip accountVip = new AccountVip();
+        accountVip.setId(acc.get().getId());
+        accountVip.setSubscriptionDate(
+                Instant.now()
+                        .plus(30, ChronoUnit.DAYS)
+                        .getEpochSecond()
+        );
+
+        accountVipRepository.save(accountVip);
         return "Conta confirmada com sucesso! Você já pode logar no jogo.";
     }
 }
