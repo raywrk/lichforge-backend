@@ -43,3 +43,11 @@ VALUES (90003, 0, 27410, 1, 1);
 
 
 
+INSERT INTO creature_template
+(entry, name, subname, minlevel, maxlevel, faction, npcflag, unit_class)
+VALUES (90004, "Instant 80 - DK", "Wrath Brasil", 80, 80, 35, 1, 1);
+
+INSERT INTO creature_template_model
+(CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability)
+VALUES (90004, 0, 27410, 1, 1);
+

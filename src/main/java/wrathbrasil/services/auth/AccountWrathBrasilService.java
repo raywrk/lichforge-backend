@@ -3,10 +3,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import wrathbrasil.domain.auth.Account;
+import wrathbrasil.domain.auth.AccountVip;
 import wrathbrasil.domain.auth.AccountWrathBrasil;
 import wrathbrasil.domain.enums.EAccountStatus;
 import wrathbrasil.dto.RegisterRequest;
 import wrathbrasil.repositories.auth.AccountRepository;
+import wrathbrasil.repositories.auth.AccountVipRepository;
 import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
 import wrathbrasil.repositories.exeptions.UsernameAlreadyExistsException;
 
@@ -21,12 +23,14 @@ public class AccountWrathBrasilService {
     private final AzerothSoapService soapService;
     private final PasswordEncoder passwordEncoder;
     private final AccountRepository accountRepository;
+    private final AccountVipRepository accountVipRepository;
 
-    public AccountWrathBrasilService(AccountWrathBrasilRepository repository, AzerothSoapService soapService, PasswordEncoder passwordEncoder, AccountRepository accountRepository) {
+    public AccountWrathBrasilService(AccountWrathBrasilRepository repository, AzerothSoapService soapService, PasswordEncoder passwordEncoder, AccountRepository accountRepository, AccountVipRepository accountVipRepository) {
         this.repository = repository;
         this.soapService = soapService;
         this.passwordEncoder = passwordEncoder;
         this.accountRepository = accountRepository;
+        this.accountVipRepository = accountVipRepository;
     }
 
 
@@ -49,6 +53,34 @@ public class AccountWrathBrasilService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
+//    @Transactional
+//    public AccountWrathBrasil createPendingAccount(RegisterRequest request) {
+//
+//        if (repository.findByUsername(request.getUsername()).isPresent()) {
+//            throw new UsernameAlreadyExistsException("Usuário já existe!");
+//        }
+//
+//        if (repository.findByEmail(request.getEmail()).isPresent()) {
+//            throw new UsernameAlreadyExistsException("E-mail já cadastrado!");
+//        }
+//
+//        AccountWrathBrasil pending = new AccountWrathBrasil();
+//        pending.setUsername(request.getUsername());
+//        pending.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+//        pending.setPasswordPlain(request.getPassword());
+//        pending.setEmail(request.getEmail());
+//        pending.setFullName(request.getFullName());
+//        pending.setBirthDate(request.getBirthDate());
+//        pending.setToken(generateToken());
+//        pending.setConfirmed(false);
+//        pending.setEmailSent(false);
+//        pending.setStatus(EAccountStatus.ATIVO);
+//        pending.setWbPoints(100L);
+//        pending.setOnlinePoints(0L);
+//        pending.setWeekPoints(0L);
+//        return repository.save(pending);
+//    }
+
     @Transactional
     public AccountWrathBrasil createPendingAccount(RegisterRequest request) {
 
@@ -68,10 +100,28 @@ public class AccountWrathBrasilService {
         pending.setFullName(request.getFullName());
         pending.setBirthDate(request.getBirthDate());
         pending.setToken(generateToken());
+
         pending.setConfirmed(false);
         pending.setEmailSent(false);
         pending.setStatus(EAccountStatus.ATIVO);
-        return repository.save(pending);
+
+        pending.setWbPoints(100L);
+        pending.setOnlinePoints(0L);
+        pending.setWeekPoints(0L);
+
+        // salva conta
+        AccountWrathBrasil savedAccount = repository.save(pending);
+
+        AccountVip vip = new AccountVip();
+
+        vip.setId(savedAccount.getId());
+
+        vip.setSubscriptionDate(
+                System.currentTimeMillis() + (30L * 24 * 60 * 60 * 1000)
+        );
+
+        accountVipRepository.save(vip);
+        return savedAccount;
     }
 
     public String confirmAccount(String token) throws Exception {

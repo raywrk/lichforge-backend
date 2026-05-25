@@ -60,6 +60,12 @@ public class AccountWrathBrasil {
     @Column(name = "wb_points")
     private Long wbPoints;
 
+    @Column(name = "online_points")
+    private Long onlinePoints;
+
+    @Column(name = "week_points")
+    private Long weekPoints;
+
     @Column(name = "last_purchase")
     private LocalDateTime lastPurchase;
 
