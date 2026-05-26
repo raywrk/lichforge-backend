@@ -76,6 +76,9 @@ public class ShopService {
         AccountWrathBrasil account = accountRepository.findByIdForUpdate(accountId)
                 .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
 
+        AccountVip accountVip = accountVipRepository.findById(account.getAccountId())
+                .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
+
         // Busca o produto (que pode ser um item avulso ou um set inteiro)
         ShopProduct product = shopProductRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Produto não encontrado na loja."));
@@ -90,21 +93,43 @@ public class ShopService {
             throw new RuntimeException("Erro interno: Nenhuma ID de item vinculada a este produto.");
         }
 
-        int precoReal = product.getWbPoints();
+        long agora = Instant.now().getEpochSecond();
 
-        if (account.getWbPoints() < precoReal) {
-            throw new RuntimeException("Saldo insuficiente!");
+        long diasRestantes = Math.max(
+                0,
+                (accountVip.getSubscriptionDate() - agora) / 86400
+        );
+
+        int precoEmDias = product.getWbPoints();
+
+        if (diasRestantes < precoEmDias) {
+            throw new RuntimeException("Dias VIP insuficientes!");
         }
 
-        // Grava o histórico original
-        ShopHistory history = new ShopHistory(accountId, charName, productId, precoReal);
+        ShopHistory history = new ShopHistory(accountId, charName, productId, precoEmDias);
+
+//        int precoReal = product.getWbPoints();
+//
+//        if (account.getWbPoints() < precoReal) {
+//            throw new RuntimeException("Saldo insuficiente!");
+//        }
+//
+//        // Grava o histórico original
+//        ShopHistory history = new ShopHistory(accountId, charName, productId, precoReal);
 
         try {
             // Dispara a lista de IDs para o serviço SOAP enviar por email in-game
             String response = soapService.sendMultipleItemsToChar(charName, wowItemIds);
 
-            account.setWbPoints(account.getWbPoints() - precoReal);
-            accountRepository.save(account);
+//            account.setWbPoints(account.getWbPoints() - precoReal);
+//            accountRepository.save(account);
+
+            long novoSubscriptionDate =
+                    accountVip.getSubscriptionDate() - (precoEmDias * 86400L);
+
+            novoSubscriptionDate = Math.max(agora, novoSubscriptionDate);
+            accountVip.setSubscriptionDate(novoSubscriptionDate);
+            accountVipRepository.save(accountVip);
 
             history.setStatus("SUCCESS");
             history.setSoapResponse(response);
@@ -115,7 +140,7 @@ public class ShopService {
             historyService.saveIndependent(history);
 
             if ("FAILED".equals(history.getStatus())) {
-                throw new RuntimeException("Falha na entrega dos itens via SOAP. Seus WBPoints não foram debitados.");
+                throw new RuntimeException("Falha na entrega dos itens via SOAP. Seus dias VIP não foram debitados.");
             }
         }
     }
