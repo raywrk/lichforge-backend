@@ -6,7 +6,9 @@ import org.springframework.web.bind.annotation.*;
 import wrathbrasil.domain.dto.ApiResponse;
 import wrathbrasil.dto.PurchaseProductRequest;
 import wrathbrasil.dto.PurchaseRequest;
+import wrathbrasil.services.auth.AccountVipService;
 import wrathbrasil.services.auth.AccountWrathBrasilService;
+import wrathbrasil.services.auth.AzerothSoapService;
 import wrathbrasil.services.shop.ShopService;
 
 import java.util.Map;
@@ -20,6 +22,10 @@ public class ShopController {
 
     @Autowired
     private AccountWrathBrasilService accountWrathBrasilService;
+    @Autowired
+    private AzerothSoapService azerothSoapService;
+    @Autowired
+    private AccountVipService accountVipService;
 
 //    @PostMapping("/direct-checkout")
 //    public ResponseEntity<?> directCheckout(@RequestBody PurchaseRequest request) {
@@ -75,6 +81,16 @@ public class ShopController {
         }
     }
 
+    @GetMapping("/atualizar-vip")
+    public ResponseEntity<?> getAtualizarVip() {
+        try {
+            return ResponseEntity.ok(azerothSoapService.executeCommand("svipreload"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Erro ao buscar categorias."));
+        }
+    }
+
     @PostMapping("/product-checkout")
     public ResponseEntity<?> productCheckout(@RequestBody PurchaseProductRequest request) {
         try {
@@ -118,6 +134,18 @@ public class ShopController {
     public ResponseEntity<Map<String, Integer>> getBalance(@PathVariable Long accountId) {
         Integer balance = accountWrathBrasilService.getBalance(accountId);
         return ResponseEntity.ok(Map.of("wbPoints", balance));
+    }
+
+    @GetMapping("/{accountId}/vip-days")
+    public ResponseEntity<Map<String, Integer>> getVipDays(
+            @PathVariable Long accountId
+    ) {
+
+        Integer vipDays = accountVipService.getVipDays(accountId);
+
+        return ResponseEntity.ok(
+                Map.of("vipDays", vipDays)
+        );
     }
 
 }

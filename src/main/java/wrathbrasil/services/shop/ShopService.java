@@ -4,51 +4,39 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import wrathbrasil.domain.auth.ShopProduct;
+import wrathbrasil.domain.auth.*;
 import wrathbrasil.domain.characters.ItemInstance;
 import wrathbrasil.domain.characters.Mail;
 import wrathbrasil.domain.characters.MailItems;
-import wrathbrasil.domain.auth.AccountWrathBrasil;
-import wrathbrasil.domain.auth.ShopHistory;
-import wrathbrasil.domain.auth.ShopItems;
 import wrathbrasil.dto.ShopCategoryResponse;
 import wrathbrasil.dto.ShopItemResponse;
 import wrathbrasil.exceptions.RegraNegocioException;
-import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
-import wrathbrasil.repositories.auth.ShopCategoryRepository;
-import wrathbrasil.repositories.auth.ShopItemsRepository;
-import wrathbrasil.repositories.auth.ShopProductRepository;
+import wrathbrasil.repositories.auth.*;
 import wrathbrasil.repositories.characters.ItemInstanceRepository;
 import wrathbrasil.repositories.characters.MailItemsRepository;
 import wrathbrasil.repositories.characters.MailRepository;
 import wrathbrasil.repositories.characters.PlayerCharacterRepository;
 import wrathbrasil.services.auth.AzerothSoapService;
+import wrathbrasil.services.auth.VipReloadService;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class ShopService {
-    @Autowired
-    private AccountWrathBrasilRepository accountRepository;
-
-    @Autowired
-    private AzerothSoapService soapService;
-
-    @Autowired
-    private ShopHistoryService historyService;
-
-    @Autowired
-    private ShopCategoryRepository categoryRepository;
-
-    @Autowired
-    private ShopItemsRepository itemRepository;
-
+    @Autowired private AccountWrathBrasilRepository accountRepository;
+    @Autowired private AzerothSoapService soapService;
+    @Autowired private ShopHistoryService historyService;
+    @Autowired private ShopCategoryRepository categoryRepository;
+    @Autowired private ShopItemsRepository itemRepository;
+    @Autowired private AccountVipRepository accountVipRepository;
     @Autowired private ItemInstanceRepository itemInstanceRepo;
     @Autowired private MailRepository mailRepo;
     @Autowired private MailItemsRepository mailItemsRepo;
     @Autowired private PlayerCharacterRepository playerCharacterRepository;
     @Autowired private ShopProductRepository shopProductRepository;
+    @Autowired private VipReloadService vipReloadService;
 
     // 🔹 LISTAR CATEGORIAS
     @Transactional("authTransactionManager")
@@ -143,37 +131,48 @@ public class ShopService {
         ShopItems item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new RuntimeException("Item não encontrado."));
 
-        // criar coluna
-//        if (Boolean.FALSE.equals(item.getIsActive())) {
-//            throw new RuntimeException("Item indisponível.");
-//        }
+        AccountVip accountVip = accountVipRepository.findById(account.getAccountId())
+                .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
 
-        int precoReal = item.getWbPoints();
+        long agora = Instant.now().getEpochSecond();
 
-        if (account.getWbPoints() < precoReal) {
-            throw new RuntimeException("Saldo insuficiente!");
+        long diasRestantes = Math.max(
+                0,
+                (accountVip.getSubscriptionDate() - agora) / 86400
+        );
+
+        int precoEmDias = item.getWbPoints();
+
+        if (diasRestantes < precoEmDias) {
+            throw new RuntimeException("Dias VIP insuficientes!");
         }
 
-        ShopHistory history = new ShopHistory(accountId, charName, itemId, precoReal);
+        ShopHistory history = new ShopHistory(accountId, charName, itemId, precoEmDias);
 
         try {
             String response = soapService.sendItemToChar(charName, itemId);
+//            account.setWbPoints(account.getWbPoints() - precoReal);
+//            accountRepository.save(account);
 
-            account.setWbPoints(account.getWbPoints() - precoReal);
-            accountRepository.save(account);
+            long novoSubscriptionDate =
+                    accountVip.getSubscriptionDate() - (precoEmDias * 86400L);
 
+            novoSubscriptionDate = Math.max(agora, novoSubscriptionDate);
+            accountVip.setSubscriptionDate(novoSubscriptionDate);
+            accountVipRepository.save(accountVip);
             history.setStatus("SUCCESS");
             history.setSoapResponse(response);
+
         } catch (Exception e) {
             history.setStatus("FAILED");
             history.setSoapResponse("ERRO: " + e.getMessage());
         } finally {
             historyService.saveIndependent(history);
-
             if ("FAILED".equals(history.getStatus())) {
                 throw new RuntimeException("Falha na entrega do item. Os pontos não foram debitados.");
             }
         }
+
     }
 
     @Transactional("charactersTransactionManager")

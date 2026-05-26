@@ -6,13 +6,16 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import wrathbrasil.domain.auth.AccountVip;
 import wrathbrasil.domain.auth.Payments;
 import wrathbrasil.domain.enums.EAccountStatus;
 import wrathbrasil.domain.enums.PaymentStatus;
+import wrathbrasil.repositories.auth.AccountVipRepository;
 import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
 import wrathbrasil.repositories.auth.PaymentRepository;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @RestController
@@ -22,6 +25,7 @@ public class WebhookController {
 
     private final PaymentRepository paymentRepository;
     private final AccountWrathBrasilRepository accountWrathBrasilRepository;
+    private final AccountVipRepository accountVipRepository;
 
     @Value("${mercadopago.access.token}")
     private String token;
@@ -66,10 +70,34 @@ public class WebhookController {
                         var account = accountWrathBrasilRepository.findById(payment.getAccountId())
                                 .orElseThrow(() -> new RuntimeException("Conta não encontrada"));
 
-                        // Credita os pontos
-                        Long saldoAtual = (account.getWbPoints() != null) ? account.getWbPoints() : 0L;
-                        account.setWbPoints(saldoAtual + payment.getWbPoints());
-                        accountWrathBrasilRepository.save(account);
+                        // quantidade de dias que o pagamento comprou
+                        long diasComprados = payment.getWbPoints();
+
+                        long agora = Instant.now().getEpochSecond();
+
+                        AccountVip accountVip = accountVipRepository.findById(account.getAccountId())
+                                .orElseThrow(() -> new RuntimeException("Conta não encontrada"));
+
+                        // segundos dos dias comprados
+                        long segundosAdicionar = diasComprados * 86400L;
+
+                        if (accountVip == null) {
+                            accountVip = new AccountVip();
+                            accountVip.setId(account.getAccountId());
+                            accountVip.setSubscriptionDate(agora + segundosAdicionar);
+                        } else {
+                            long subscriptionAtual = accountVip.getSubscriptionDate();
+                            if (subscriptionAtual > agora) {
+                                accountVip.setSubscriptionDate(subscriptionAtual + segundosAdicionar);
+                            } else {
+                                accountVip.setSubscriptionDate(agora + segundosAdicionar);
+                            }
+                        }
+                        accountVipRepository.save(accountVip);
+                          // Credita os pontos ( wb points n vai mais existir)
+//                        Long saldoAtual = (account.getWbPoints() != null) ? account.getWbPoints() : 0L;
+//                        account.setWbPoints(saldoAtual + payment.getWbPoints());
+//                        accountWrathBrasilRepository.save(account);
 
                         // AGORA SIM: Só marcamos como Processado se foi APROVADO e pontos entregues
                         payment.setProcessed(true);
