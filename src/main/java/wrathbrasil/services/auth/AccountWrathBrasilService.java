@@ -163,15 +163,15 @@ public class AccountWrathBrasilService {
         pending.setConfirmed(true);
         repository.save(pending);
 
-        AccountVip accountVip = new AccountVip();
-        accountVip.setId(acc.get().getId());
-        accountVip.setSubscriptionDate(
-                Instant.now()
-                        .plus(30, ChronoUnit.DAYS)
-                        .getEpochSecond()
-        );
-
-        accountVipRepository.save(accountVip);
+//        AccountVip accountVip = new AccountVip();
+//        accountVip.setId(acc.get().getId());
+//        accountVip.setSubscriptionDate(
+//                Instant.now()
+//                        .plus(30, ChronoUnit.DAYS)
+//                        .getEpochSecond()
+//        );
+//
+//        accountVipRepository.save(accountVip);
         return "Conta confirmada com sucesso! Você já pode logar no jogo.";
     }
 }

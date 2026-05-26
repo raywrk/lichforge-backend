@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import wrathbrasil.domain.dto.ApiResponse;
+import wrathbrasil.dto.PurchaseProductRequest;
 import wrathbrasil.dto.PurchaseRequest;
 import wrathbrasil.services.auth.AccountWrathBrasilService;
 import wrathbrasil.services.shop.ShopService;
@@ -73,6 +74,23 @@ public class ShopController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+
+    @PostMapping("/product-checkout")
+    public ResponseEntity<?> productCheckout(@RequestBody PurchaseProductRequest request) {
+        try {
+            shopService.processPurchaseProduct(
+                    request.accountId(),
+                    request.charName(),
+                    request.productId()
+            );
+
+            return ResponseEntity.ok(Map.of("message", "Compra realizada! Verifique seu correio no jogo."));
+
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
 
     // 🔹 GET CATEGORIES
     @GetMapping("/categories")

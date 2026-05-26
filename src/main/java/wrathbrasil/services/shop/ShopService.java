@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import wrathbrasil.domain.auth.ShopProduct;
 import wrathbrasil.domain.characters.ItemInstance;
 import wrathbrasil.domain.characters.Mail;
 import wrathbrasil.domain.characters.MailItems;
@@ -16,6 +17,7 @@ import wrathbrasil.exceptions.RegraNegocioException;
 import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
 import wrathbrasil.repositories.auth.ShopCategoryRepository;
 import wrathbrasil.repositories.auth.ShopItemsRepository;
+import wrathbrasil.repositories.auth.ShopProductRepository;
 import wrathbrasil.repositories.characters.ItemInstanceRepository;
 import wrathbrasil.repositories.characters.MailItemsRepository;
 import wrathbrasil.repositories.characters.MailRepository;
@@ -46,6 +48,7 @@ public class ShopService {
     @Autowired private MailRepository mailRepo;
     @Autowired private MailItemsRepository mailItemsRepo;
     @Autowired private PlayerCharacterRepository playerCharacterRepository;
+    @Autowired private ShopProductRepository shopProductRepository;
 
     // 🔹 LISTAR CATEGORIAS
     @Transactional("authTransactionManager")
@@ -77,6 +80,59 @@ public class ShopService {
                 ))
                 .toList();
     }
+
+    //
+    @Transactional("authTransactionManager")
+    public void processPurchaseProduct(Long accountId, String charName, Integer productId) throws Exception {
+
+        AccountWrathBrasil account = accountRepository.findByIdForUpdate(accountId)
+                .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
+
+        // Busca o produto (que pode ser um item avulso ou um set inteiro)
+        ShopProduct product = shopProductRepository.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Produto não encontrado na loja."));
+
+        if (Boolean.FALSE.equals(product.getIsActive())) {
+            throw new RuntimeException("Este produto está indisponível no momento.");
+        }
+
+        // Valida se o produto cadastrado tem itens vinculados a ele
+        List<Integer> wowItemIds = product.getWowItemIds();
+        if (wowItemIds.isEmpty()) {
+            throw new RuntimeException("Erro interno: Nenhuma ID de item vinculada a este produto.");
+        }
+
+        int precoReal = product.getWbPoints();
+
+        if (account.getWbPoints() < precoReal) {
+            throw new RuntimeException("Saldo insuficiente!");
+        }
+
+        // Grava o histórico original
+        ShopHistory history = new ShopHistory(accountId, charName, productId, precoReal);
+
+        try {
+            // Dispara a lista de IDs para o serviço SOAP enviar por email in-game
+            String response = soapService.sendMultipleItemsToChar(charName, wowItemIds);
+
+            account.setWbPoints(account.getWbPoints() - precoReal);
+            accountRepository.save(account);
+
+            history.setStatus("SUCCESS");
+            history.setSoapResponse(response);
+        } catch (Exception e) {
+            history.setStatus("FAILED");
+            history.setSoapResponse("ERRO: " + e.getMessage());
+        } finally {
+            historyService.saveIndependent(history);
+
+            if ("FAILED".equals(history.getStatus())) {
+                throw new RuntimeException("Falha na entrega dos itens via SOAP. Seus WBPoints não foram debitados.");
+            }
+        }
+    }
+
+
 
     @Transactional("authTransactionManager")
     public void processPurchase(Long accountId, String charName, Integer itemId) throws Exception {

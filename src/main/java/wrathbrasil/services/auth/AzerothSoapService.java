@@ -1,11 +1,14 @@
 package wrathbrasil.services.auth;
 import org.springframework.stereotype.Service;
+import wrathbrasil.domain.auth.ShopProduct;
 
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Base64;
+import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 @Service
 public class AzerothSoapService {
@@ -18,7 +21,7 @@ public class AzerothSoapService {
 //    private final String host = "127.0.0.1"; // IP da VPS 212.38.89.79
 //    private final int port = 7878;              // porta SOAP
 //    private final String soapUser = "admin";    // usuário GM
-//    private final String soapPass = "admin";    // senha GM
+//    private final String soapPass = "rayfsrwttw19";    // senha GM
 
     public String createAccount(String username, String password) {
 
@@ -65,6 +68,20 @@ public class AzerothSoapService {
     private String getSoapUrl() {
         return "http://" + host + ":" + port + "/";
     }
+
+    public String sendMultipleItemsToChar(String charName, List<Integer> itemIds) throws Exception {
+        // CORREÇÃO: Alterado de ShopProduct para java.util.stream.Collectors
+        String itemsSpaceSeparated = itemIds.stream()
+                .map(String::valueOf)
+                .collect(java.util.stream.Collectors.joining(" "));
+
+        // Comando final executado no console do server:
+        String command = String.format("send items %s \"Loja Wrath Brasil\" \"Obrigado pela sua compra!\" %s",
+                charName, itemsSpaceSeparated);
+
+        return executeCommand(command);
+    }
+
 
     public String sendItemToChar(String charName, Integer itemId) throws Exception {
         // Comando do AC: .send items <nome> "Assunto" "Mensagem" <itemid>
