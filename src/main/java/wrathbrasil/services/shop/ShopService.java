@@ -1,5 +1,6 @@
 package wrathbrasil.services.shop;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -52,6 +53,7 @@ public class ShopService {
     }
 
     // 🔹 LISTAR ITENS
+    @Cacheable("shop_items")
     @Transactional("authTransactionManager")
     public List<ShopItemResponse> getItems() {
         return itemRepository.findAllByOrderByWbPointsDesc()
