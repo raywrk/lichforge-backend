@@ -26,13 +26,15 @@ public class AccountWrathBrasilService {
     private final PasswordEncoder passwordEncoder;
     private final AccountRepository accountRepository;
     private final AccountVipRepository accountVipRepository;
+    private final TurnstileService turnstileService;
 
-    public AccountWrathBrasilService(AccountWrathBrasilRepository repository, AzerothSoapService soapService, PasswordEncoder passwordEncoder, AccountRepository accountRepository, AccountVipRepository accountVipRepository) {
+    public AccountWrathBrasilService(AccountWrathBrasilRepository repository, AzerothSoapService soapService, PasswordEncoder passwordEncoder, AccountRepository accountRepository, AccountVipRepository accountVipRepository, TurnstileService turnstileService) {
         this.repository = repository;
         this.soapService = soapService;
         this.passwordEncoder = passwordEncoder;
         this.accountRepository = accountRepository;
         this.accountVipRepository = accountVipRepository;
+        this.turnstileService = turnstileService;
     }
 
 
@@ -73,6 +75,9 @@ public class AccountWrathBrasilService {
                 request.getEmail().contains("getnada.com")
         ) {
             throw new IllegalArgumentException("Erro ao cadastrar.");
+        }
+        if (!turnstileService.validate(request.getCaptchaToken())) {
+            throw new IllegalArgumentException("Captcha inválido.");
         }
 
         if (repository.findByUsername(request.getUsername()).isPresent()) {
