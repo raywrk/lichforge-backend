@@ -58,6 +58,23 @@ public class AccountWrathBrasilService {
     @Transactional
     public AccountWrathBrasil createPendingAccount(RegisterRequest request) {
 
+        if (request.getEmail().contains("example.test") ||
+                request.getEmail().contains("mailinator.com") ||
+                request.getEmail().contains("tempmail.com") ||
+                request.getEmail().contains("10minutemail.com") ||
+                request.getEmail().contains("guerrillamail.com") ||
+                request.getEmail().contains("sharklasers.com") ||
+                request.getEmail().contains("throwawaymail.com") ||
+                request.getEmail().contains("fakeinbox.com") ||
+                request.getEmail().contains("yopmail.com") ||
+                request.getEmail().contains("maildrop.cc") ||
+                request.getEmail().contains("dispostable.com") ||
+                request.getEmail().contains("temp-mail.org") ||
+                request.getEmail().contains("getnada.com")
+        ) {
+            throw new IllegalArgumentException("Erro ao cadastrar.");
+        }
+
         if (repository.findByUsername(request.getUsername()).isPresent()) {
             throw new UsernameAlreadyExistsException("Usuário já existe!");
         }
