@@ -90,12 +90,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
     );
 
 
-    private static final Set<String> SHOP_ROUTES = Set.of(
-            "/api/v1/shop/checkout",
-            "/api/v1/shop/direct-checkout",
-            "/api/v1/shop/product-checkout",
-            "/api/v1/payments/create"
-    );
+//    private static final Set<String> SHOP_ROUTES = Set.of(
+//            "/api/v1/shop/checkout",
+//            "/api/v1/shop/direct-checkout",
+//            "/api/v1/shop/product-checkout",
+//            "/api/v1/payments/create"
+//    );
 
 
     @Override
@@ -148,9 +148,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
 
         // shop
-        if (SHOP_ROUTES.contains(path)) {
-            return 3;
-        }
+//        if (SHOP_ROUTES.contains(path)) {
+//            return 3;
+//        }
 
         // login
         if (path.equals("/api/auth/login")) {
