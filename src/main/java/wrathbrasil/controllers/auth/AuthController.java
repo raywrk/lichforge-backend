@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import wrathbrasil.services.auth.TurnstileService;
+import wrathbrasil.services.auth.TurnstileShopService;
 
 @RestController
 @RequestMapping("/auth")
@@ -24,7 +25,7 @@ public class AuthController {
     private final AccountWrathBrasilRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
-    private final TurnstileService turnstileService;
+    private final TurnstileShopService turnstileService;
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody LoginRequestDTO body){
