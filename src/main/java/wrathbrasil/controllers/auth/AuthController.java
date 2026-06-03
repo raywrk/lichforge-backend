@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import wrathbrasil.services.auth.TurnstileService;
 
 @RestController
 @RequestMapping("/auth")
@@ -23,12 +24,17 @@ public class AuthController {
     private final AccountWrathBrasilRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final TurnstileService turnstileService;
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody LoginRequestDTO body){
         AccountWrathBrasil user = this.repository.findByEmail(body.email()).orElseThrow(() -> new RuntimeException("User not found"));
         if(!user.getConfirmed()){
             throw new RegraNegocioException("Conta não confirmada");
+        }
+
+        if (!turnstileService.validate(body.captchaToken())) {
+            throw new IllegalArgumentException("Captcha inválido.");
         }
 
         if(passwordEncoder.matches(body.password(), user.getPasswordHash())) {
