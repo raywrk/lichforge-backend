@@ -98,7 +98,7 @@ public class PaymentService {
                 .items(List.of(item))
                 .paymentMethods(paymentMethods) // <--- Adiciona as restrições aqui
                 .externalReference(payment.getId().toString())
-                .notificationUrl("https://wrathbrasil-brasil-backend-production.up.railway.app/webhook/mercadopago")
+                .notificationUrl("https://wrathbrasil-brasil-backend-productions.up.railway.app/webhook/mercadopago")
                 .backUrls(backUrls)
                 .autoReturn("approved")
                 .build();
