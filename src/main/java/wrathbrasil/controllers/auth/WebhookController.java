@@ -14,6 +14,8 @@ import wrathbrasil.repositories.auth.AccountVipRepository;
 import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
 import wrathbrasil.repositories.auth.PaymentRepository;
 import org.springframework.beans.factory.annotation.Value;
+import wrathbrasil.services.auth.AccountVipService;
+import wrathbrasil.services.auth.AzerothSoapService;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -26,6 +28,7 @@ public class WebhookController {
     private final PaymentRepository paymentRepository;
     private final AccountWrathBrasilRepository accountWrathBrasilRepository;
     private final AccountVipRepository accountVipRepository;
+    private final AzerothSoapService azerothSoapService;
 
     @Value("${mercadopago.access.token}")
     private String token;
@@ -106,6 +109,7 @@ public class WebhookController {
                         payment.setUpdatedAt(LocalDateTime.now());
                         paymentRepository.save(payment);
                         System.out.println("✅ SUCESSO: Pontos entregues para Account " + account.getId());
+                        azerothSoapService.executeCommand("svipreload");
 
                     } else if (("rejected".equals(mpStatus) || "cancelled".equals(mpStatus)) && !payment.getProcessed()) {
                         payment.setStatus(PaymentStatus.REJECTED);
