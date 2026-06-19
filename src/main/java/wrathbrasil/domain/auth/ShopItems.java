@@ -10,7 +10,12 @@ import lombok.Data;
 @Data
 @Table(name = "shopitems")
 public class ShopItems {
+
     @Id
+    @Column(name = "idLoja")
+    private Integer idLoja;
+
+    @Column(name = "id")
     private Integer id;
 
     private String name;
@@ -31,5 +36,6 @@ public class ShopItems {
 
     @Column(name = "wowhead_link")
     private String wowheadLink;
+
 
 }

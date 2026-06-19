@@ -1,6 +1,13 @@
 select * from gameobject_template gt where entry  = 500000
 insert into gameobject_template (entry, type, displayId, name, IconName, `size`)values(500000, 10, 47s13, Portal de Viagem Inicial, Taxi, 0,1)
 
+INSERT INTO acore_world.gameobject_template
+(`entry`, `type`, `displayId`, `name`, `IconName`, `castBarCaption`, `unk1`, `size`, `Data0`, `Data1`, `Data2`, `Data3`, `Data4`, `Data5`, `Data6`, `Data7`, `Data8`, `Data9`, `Data10`, `Data11`, `Data12`, `Data13`, `Data14`, `Data15`, `Data16`, `Data17`, `Data18`, `Data19`, `Data20`, `Data21`, `Data22`, `Data23`, `AIName`, `ScriptName`, `VerifiedBuild`)
+VALUES
+    (500000, 10, 4713, 'Portal de Viagem Inicial', 'Taxi', '', '', 0.1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', NULL)
+ON DUPLICATE KEY UPDATE `type`=10, `displayId`=4713, `name`='Portal de Viagem Inicial', `Data2`=1;
+
+
 
 -- Insert para a tabela creature sem o campo GUID (Auto-incremento)
 INSERT INTO `creature`

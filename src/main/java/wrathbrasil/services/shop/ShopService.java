@@ -9,6 +9,7 @@ import wrathbrasil.domain.auth.*;
 import wrathbrasil.domain.characters.ItemInstance;
 import wrathbrasil.domain.characters.Mail;
 import wrathbrasil.domain.characters.MailItems;
+import wrathbrasil.dto.DropMobItemResponse;
 import wrathbrasil.dto.ShopCategoryResponse;
 import wrathbrasil.dto.ShopItemResponse;
 import wrathbrasil.exceptions.RegraNegocioException;
@@ -17,6 +18,7 @@ import wrathbrasil.repositories.characters.ItemInstanceRepository;
 import wrathbrasil.repositories.characters.MailItemsRepository;
 import wrathbrasil.repositories.characters.MailRepository;
 import wrathbrasil.repositories.characters.PlayerCharacterRepository;
+import wrathbrasil.services.auth.AccountVipService;
 import wrathbrasil.services.auth.AzerothSoapService;
 import wrathbrasil.services.auth.VipReloadService;
 
@@ -38,6 +40,7 @@ public class ShopService {
     @Autowired private PlayerCharacterRepository playerCharacterRepository;
     @Autowired private ShopProductRepository shopProductRepository;
     @Autowired private VipReloadService vipReloadService;
+    @Autowired private AccountVipService accountVipService;
 
     // 🔹 LISTAR CATEGORIAS
     @Transactional("authTransactionManager")
@@ -59,7 +62,7 @@ public class ShopService {
         return itemRepository.findAllByOrderByWbPointsDesc()
                 .stream()
                 .map(item -> new ShopItemResponse(
-                        item.getId(),
+                        item.getIdLoja(),
                         item.getName(),
                         item.getCategoryId(),
                         item.getRarity(),
@@ -71,7 +74,36 @@ public class ShopService {
                 .toList();
     }
 
-    //
+
+//    @Transactional("authTransactionManager")
+//    public List<DropMobItemResponse> getDropModItems() {
+//        return itemRepository.findDropsProfessor();
+//    }
+    @Transactional("authTransactionManager")
+    public List<DropMobItemResponse> getDropModItems(String nome, Long accountId) {
+
+        Integer vipDays = accountVipService.getVipDays(accountId);
+        if(vipDays < 1){
+            throw new RegraNegocioException(
+                    "Consulta disponível apenas para contas VIP."
+            );
+        }
+        if (nome == null || nome.trim().length() < 6) {
+            throw new RegraNegocioException(
+                    "Informe pelo menos 6 caracteres para pesquisar o mob."
+            );
+        }
+        List<DropMobItemResponse> drops = itemRepository.findDropsByMobName(nome);
+
+        if (drops.isEmpty()) {
+            throw new RegraNegocioException(
+                    "Nenhum drop encontrado para o mob informado."
+            );
+        }
+
+        return drops;
+    }
+
     @Transactional("authTransactionManager")
     public void processPurchaseProduct(Long accountId, String charName, Integer productId) throws Exception {
 
@@ -155,7 +187,7 @@ public class ShopService {
         AccountWrathBrasil account = accountRepository.findByIdForUpdate(accountId)
                 .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
 
-        ShopItems item = itemRepository.findById(itemId)
+        ShopItems item = itemRepository.findByIdLoja(itemId)
                 .orElseThrow(() -> new RuntimeException("Item não encontrado."));
 
         AccountVip accountVip = accountVipRepository.findById(account.getAccountId())
@@ -177,7 +209,7 @@ public class ShopService {
         ShopHistory history = new ShopHistory(accountId, charName, itemId, precoEmDias);
 
         try {
-            String response = soapService.sendItemToChar(charName, itemId);
+            String response = soapService.sendItemToChar(charName, item.getId());
 //            account.setWbPoints(account.getWbPoints() - precoReal);
 //            accountRepository.save(account);
 
@@ -241,7 +273,10 @@ public class ShopService {
         AccountWrathBrasil account = accountRepository.findByIdForUpdate(accountId)
                 .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
 
-        ShopItems item = itemRepository.findById(itemId)
+//        ShopItems item = itemRepository.findById(itemId)
+//                .orElseThrow(() -> new RegraNegocioException("Item não encontrado."));
+
+        ShopItems item = itemRepository.findByIdLoja(itemId)
                 .orElseThrow(() -> new RegraNegocioException("Item não encontrado."));
 
 //        if (Boolean.FALSE.equals(item.getIsActive())) {
@@ -263,7 +298,7 @@ public class ShopService {
 
             sendDirectMail(
                     charId,
-                    itemId,
+                    item.getId(),
                     "Encomenda da Loja: Wrath Brasil",
                     mensagem
             );

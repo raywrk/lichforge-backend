@@ -107,7 +107,6 @@ public class ShopController {
         }
     }
 
-
     // 🔹 GET CATEGORIES
     @GetMapping("/categories")
     public ResponseEntity<?> getCategories() {
@@ -128,6 +127,11 @@ public class ShopController {
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "Erro ao buscar itens."));
         }
+    }
+
+    @GetMapping("/items-drop-mobs")
+    public ResponseEntity<?> getDropModItems(@RequestParam String nome, Long accountId) {
+        return ResponseEntity.ok(shopService.getDropModItems(nome, accountId));
     }
 
     @GetMapping("/{accountId}/balance")

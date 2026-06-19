@@ -17,7 +17,6 @@ VALUES (90002, 0, 30862, 1, 1);
 INSERT INTO creature_template_addon (entry, mount, bytes1, emote, auras)
 VALUES (90002, 29283, 1, 0, '');
 
-
 INSERT INTO creature_template
 (entry, name, subname, minlevel, maxlevel, faction, npcflag, unit_class)
 VALUES (90001, "Instant 80", "Wrath Brasil", 80, 80, 35, 1, 1);
