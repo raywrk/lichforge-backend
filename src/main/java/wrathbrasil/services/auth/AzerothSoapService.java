@@ -13,8 +13,8 @@ import java.util.stream.Collectors;
 @Service
 public class AzerothSoapService {
 
-    private final String host = "212.38.89.79"; // IP da VPS 212.38.89.79
-    private final int port = 7878;              // porta SOAP
+    private final String host = "74.0.5.10"; // IP da VPS 212.38.89.79
+    private final int port = 7879;              // porta SOAP
     private final String soapUser = "admin";    // usuário GM
     private final String soapPass = "rayfsrwttw19";    // senha GM rayfsrwttw19
 
