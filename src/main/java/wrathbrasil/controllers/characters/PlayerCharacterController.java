@@ -2,11 +2,9 @@ package wrathbrasil.controllers.characters;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import wrathbrasil.domain.characters.PlayerCharacter;
+import wrathbrasil.dto.HeroStatsResponse;
 import wrathbrasil.dto.OnlineCountResponse;
 import wrathbrasil.services.characters.PlayerCharacterService;
 
@@ -29,5 +27,15 @@ public class PlayerCharacterController {
     public ResponseEntity<OnlineCountResponse> countOnlinePlayers() {
         long count = characterService.countOnlinePlayers();
         return ResponseEntity.ok(new OnlineCountResponse(count));
+    }
+
+//    @GetMapping("/hero-stats")
+//    public ResponseEntity<HeroStatsResponse> heroStats() {
+//        return ResponseEntity.ok(characterService.getHeroStats());
+//    }
+    @GetMapping("/hero-stats")
+    public ResponseEntity<HeroStatsResponse> heroStats(
+            @RequestParam(required = false) String captchaToken) {
+        return ResponseEntity.ok(characterService.getHeroStats(captchaToken));
     }
 }

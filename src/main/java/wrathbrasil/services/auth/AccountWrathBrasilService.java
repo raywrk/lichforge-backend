@@ -6,6 +6,7 @@ import wrathbrasil.domain.auth.Account;
 import wrathbrasil.domain.auth.AccountVip;
 import wrathbrasil.domain.auth.AccountWrathBrasil;
 import wrathbrasil.domain.enums.EAccountStatus;
+import wrathbrasil.dto.HeroStatsResponse;
 import wrathbrasil.dto.RegisterRequest;
 import wrathbrasil.repositories.auth.AccountRepository;
 import wrathbrasil.repositories.auth.AccountVipRepository;
