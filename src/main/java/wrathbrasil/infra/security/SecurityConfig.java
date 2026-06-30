@@ -44,6 +44,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/login-desktop").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/players/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/players/confirm").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/characters/hero-stats").permitAll()
