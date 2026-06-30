@@ -1,6 +1,7 @@
 package wrathbrasil.controllers.auth;
 
 import wrathbrasil.domain.auth.AccountWrathBrasil;
+import wrathbrasil.dto.LoginDesktopRequestDTO;
 import wrathbrasil.dto.LoginRequestDTO;
 import wrathbrasil.dto.ResponseDTO;
 import wrathbrasil.exceptions.RegraNegocioException;
@@ -36,6 +37,20 @@ public class AuthController {
 
         if (!turnstileService.validate(body.captchaToken())) {
             throw new IllegalArgumentException("Captcha inválido.");
+        }
+
+        if(passwordEncoder.matches(body.password(), user.getPasswordHash())) {
+            String token = this.tokenService.generateToken(user);
+            return ResponseEntity.ok(new ResponseDTO(user.getId(), user.getFullName(), token, user.getAccountId()));
+        }
+        return ResponseEntity.badRequest().build();
+    }
+
+    @PostMapping("/login-desktop")
+    public ResponseEntity loginDesktop(@RequestBody LoginDesktopRequestDTO body){
+        AccountWrathBrasil user = this.repository.findByEmail(body.email()).orElseThrow(() -> new RuntimeException("User not found"));
+        if(!user.getConfirmed()){
+            throw new RegraNegocioException("Conta não confirmada");
         }
 
         if(passwordEncoder.matches(body.password(), user.getPasswordHash())) {

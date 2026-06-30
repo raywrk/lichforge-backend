@@ -70,3 +70,6 @@ INSERT INTO acore_world.creature_questender (`id`, `quest`) VALUES (500002, 9000
 
 
 
+UPDATE acore_world.quest_template
+SET RewardAmount1 = 20, RewardAmount2 = 10
+WHERE ID = 90000;
