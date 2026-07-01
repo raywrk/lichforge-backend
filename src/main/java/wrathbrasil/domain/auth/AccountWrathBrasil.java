@@ -72,4 +72,7 @@ public class AccountWrathBrasil {
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
     private EAccountStatus status;
+
+    @Column(name = "last_login")
+    private LocalDateTime lastLogin;
 }

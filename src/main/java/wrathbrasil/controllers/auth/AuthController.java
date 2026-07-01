@@ -16,6 +16,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import wrathbrasil.services.auth.TurnstileService;
 import wrathbrasil.services.auth.TurnstileShopService;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @RestController
@@ -46,21 +48,49 @@ public class AuthController {
         return ResponseEntity.badRequest().build();
     }
 
+//    @PostMapping("/login-desktop")
+//    public ResponseEntity loginDesktop(@RequestBody LoginDesktopRequestDTO body){
+//        AccountWrathBrasil user = this.repository.findByEmail(body.email()).orElseThrow(() -> new RuntimeException("User not found"));
+//        if(!user.getConfirmed()){
+//            throw new RegraNegocioException("Conta não confirmada");
+//        }
+//
+//        if(passwordEncoder.matches(body.password(), user.getPasswordHash())) {
+//            String token = this.tokenService.generateToken(user);
+//            return ResponseEntity.ok(new ResponseDTO(user.getId(), user.getFullName(), token, user.getAccountId()));
+//        }
+//        return ResponseEntity.badRequest().build();
+//    }
+
     @PostMapping("/login-desktop")
-    public ResponseEntity loginDesktop(@RequestBody LoginDesktopRequestDTO body){
-        AccountWrathBrasil user = this.repository.findByEmail(body.email()).orElseThrow(() -> new RuntimeException("User not found"));
-        if(!user.getConfirmed()){
+    public ResponseEntity loginDesktop(@RequestBody LoginDesktopRequestDTO body) {
+        AccountWrathBrasil user = this.repository.findByEmail(body.email())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!user.getConfirmed()) {
             throw new RegraNegocioException("Conta não confirmada");
         }
 
-        if(passwordEncoder.matches(body.password(), user.getPasswordHash())) {
+        if (passwordEncoder.matches(body.password(), user.getPasswordHash())) {
+            user.setLastLogin(
+                    LocalDateTime.now(ZoneId.of("America/Sao_Paulo"))
+            );
+            repository.save(user);
+
             String token = this.tokenService.generateToken(user);
-            return ResponseEntity.ok(new ResponseDTO(user.getId(), user.getFullName(), token, user.getAccountId()));
+
+            return ResponseEntity.ok(
+                    new ResponseDTO(
+                            user.getId(),
+                            user.getFullName(),
+                            token,
+                            user.getAccountId()
+                    )
+            );
         }
+
         return ResponseEntity.badRequest().build();
     }
-
-
 
 
 }
