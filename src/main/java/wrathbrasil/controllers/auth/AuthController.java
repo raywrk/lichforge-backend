@@ -1,6 +1,8 @@
 package wrathbrasil.controllers.auth;
 
+import org.springframework.web.bind.annotation.*;
 import wrathbrasil.domain.auth.AccountWrathBrasil;
+import wrathbrasil.domain.auth.Notice;
 import wrathbrasil.dto.LoginDesktopRequestDTO;
 import wrathbrasil.dto.LoginRequestDTO;
 import wrathbrasil.dto.ResponseDTO;
@@ -11,12 +13,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import wrathbrasil.services.auth.TurnstileService;
 import wrathbrasil.services.auth.TurnstileShopService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/auth")
@@ -59,5 +59,8 @@ public class AuthController {
         }
         return ResponseEntity.badRequest().build();
     }
+
+
+
 
 }

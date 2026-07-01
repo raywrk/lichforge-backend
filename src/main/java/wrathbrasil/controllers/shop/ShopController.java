@@ -3,6 +3,7 @@ package wrathbrasil.controllers.shop;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import wrathbrasil.domain.auth.Notice;
 import wrathbrasil.domain.dto.ApiResponse;
 import wrathbrasil.dto.PurchaseProductRequest;
 import wrathbrasil.dto.PurchaseRequest;
@@ -11,6 +12,7 @@ import wrathbrasil.services.auth.AccountWrathBrasilService;
 import wrathbrasil.services.auth.AzerothSoapService;
 import wrathbrasil.services.shop.ShopService;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -27,29 +29,11 @@ public class ShopController {
     @Autowired
     private AccountVipService accountVipService;
 
-//    @PostMapping("/direct-checkout")
-//    public ResponseEntity<?> directCheckout(@RequestBody PurchaseRequest request) {
-//        try {
-//            // Chamando a nova lógica que busca IDs, valida pontos e insere nas tabelas mail
-//            shopService.processPurchaseDirect(
-//                    request.accountId(),
-//                    request.charName(),
-//                    request.itemId()
-//            );
-//
-//            return ResponseEntity.ok(Map.of(
-//                    "status", "SUCCESS",
-//                    "message", "Compra processada via Direct DB! Verifique o correio (pode ser necessário relogar)."
-//            ));
-//
-//        } catch (RuntimeException e) {
-//            // Erros de "Saldo insuficiente" ou "Personagem não encontrado"
-//            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-//        } catch (Exception e) {
-//            // Erros inesperados de banco de dados
-//            return ResponseEntity.internalServerError().body(Map.of("error", "Erro interno: " + e.getMessage()));
-//        }
-//    }
+    @GetMapping("/noticias")
+    public ResponseEntity<List<Notice>> getNoticias() {
+        List<Notice> noticias = shopService.getAllNoticiasOrderedByDate();
+        return ResponseEntity.ok(noticias);
+    }
 
     @PostMapping("/direct-checkout")
     public ResponseEntity<ApiResponse> directCheckout(@RequestBody PurchaseRequest request) {

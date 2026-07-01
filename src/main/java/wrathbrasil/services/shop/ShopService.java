@@ -41,6 +41,7 @@ public class ShopService {
     @Autowired private ShopProductRepository shopProductRepository;
     @Autowired private VipReloadService vipReloadService;
     @Autowired private AccountVipService accountVipService;
+    @Autowired private NoticeRepository noticeRepository;
 
     // 🔹 LISTAR CATEGORIAS
     @Transactional("authTransactionManager")
@@ -53,6 +54,11 @@ public class ShopService {
                         cat.getLabelEn()
                 ))
                 .toList();
+    }
+
+    @Transactional("authTransactionManager") // Garante que lê do banco 'auth'
+    public List<Notice> getAllNoticiasOrderedByDate() {
+        return noticeRepository.findAllByOrderByPublishedAtDesc();
     }
 
     // 🔹 LISTAR ITENS
