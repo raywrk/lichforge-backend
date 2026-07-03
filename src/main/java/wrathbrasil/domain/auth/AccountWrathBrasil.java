@@ -74,5 +74,5 @@ public class AccountWrathBrasil {
     private EAccountStatus status;
 
     @Column(name = "last_login")
-    private LocalDateTime lastLogin;
+    private LocalDateTime lastLogin = LocalDateTime.now();;
 }
