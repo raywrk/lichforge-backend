@@ -1,6 +1,5 @@
 package wrathbrasil.infra.security;
 
-import lombok.extern.slf4j.Slf4j;
 import wrathbrasil.domain.auth.AccountWrathBrasil;
 import wrathbrasil.repositories.auth.AccountWrathBrasilRepository;
 import jakarta.servlet.FilterChain;
@@ -17,7 +16,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Collections;
 
-@Slf4j
 @Component
 public class SecurityFilter extends OncePerRequestFilter {
     @Autowired
@@ -25,58 +23,43 @@ public class SecurityFilter extends OncePerRequestFilter {
     @Autowired
     AccountWrathBrasilRepository userRepository;
 
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        return request.getMethod().equalsIgnoreCase("OPTIONS");
-    }
+    // @Override
+    // protected boolean shouldNotFilter(HttpServletRequest request) {
+    //     return request.getMethod().equalsIgnoreCase("OPTIONS");
+    // }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        String uri = request.getRequestURI();
-        String authHeader = request.getHeader("Authorization");
-
-        log.info("[SECURITY-FILTER] {} {} | Authorization header presente? {}",
-                request.getMethod(), uri, authHeader != null && !authHeader.isBlank());
-
         var token = this.recoverToken(request);
         var login = tokenService.validateToken(token);
 
-        log.info("[SECURITY-FILTER] {} {} | Token validado. login={}",
-                request.getMethod(), uri, login);
+//        String origin = request.getHeader("Origin");
+//
+//        if (origin != null &&
+//                !origin.contains("wrathbrasil.com.br") &&
+//                !origin.contains("wrathbrasil.shop")) {
+//
+//            response.setStatus(403);
+//            return;
+//        }
 
         if(login != null){
             AccountWrathBrasil user = userRepository.findByEmail(login).orElseThrow(() -> new RuntimeException("User Not Found"));
 
+            // Recupera o sessionId do token
             String sessionIdFromToken = tokenService.getSessionIdFromToken(token);
-            String sessionIdFromDb = user.getCurrentSessionId();
 
-            log.info("[SECURITY-FILTER] {} {} | Usuário encontrado: email={} id={}. SessionId token={} | SessionId DB={} | IGUAIS? {}",
-                    request.getMethod(), uri,
-                    user.getEmail(), user.getId(),
-                    abrevia(sessionIdFromToken), abrevia(sessionIdFromDb),
-                    sessionIdFromToken != null && sessionIdFromToken.equals(sessionIdFromDb));
-
-            if (sessionIdFromToken != null && sessionIdFromToken.equals(sessionIdFromDb)) {
+            // Verifica se o sessionId do token é igual ao sessionId do banco de dados
+            if (sessionIdFromToken != null && sessionIdFromToken.equals(user.getCurrentSessionId())) {
                 var authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"));
                 var authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                log.info("[SECURITY-FILTER] {} {} | ✅ Autenticação aplicada com sucesso (ROLE_USER)", request.getMethod(), uri);
             } else {
+                // Se os sessionId forem diferentes, o token é considerado inválido
                 SecurityContextHolder.clearContext();
-                log.warn("[SECURITY-FILTER] {} {} | ❌ SessionId DIVERGENTE. Autenticação LIMPA (vai dar 401/403)", request.getMethod(), uri);
             }
-        } else {
-            log.warn("[SECURITY-FILTER] {} {} | ⚠️ Nenhum token válido. Sem autenticação no SecurityContext (vai dar 401/403 se rota for autenticada)", request.getMethod(), uri);
         }
-
         filterChain.doFilter(request, response);
-
-        log.info("[SECURITY-FILTER] {} {} | Status de resposta: {}", request.getMethod(), uri, response.getStatus());
-    }
-
-    private String abrevia(String s) {
-        if (s == null) return "NULL";
-        return s.length() > 8 ? s.substring(0, 8) + "..." : s;
     }
 
     private String recoverToken(HttpServletRequest request){
