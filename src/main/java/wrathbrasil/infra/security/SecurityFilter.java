@@ -81,7 +81,19 @@ public class SecurityFilter extends OncePerRequestFilter {
 
     private String recoverToken(HttpServletRequest request){
         var authHeader = request.getHeader("Authorization");
-        if(authHeader == null) return null;
-        return authHeader.replace("Bearer ", "");
+        if (authHeader == null || authHeader.isBlank()) {
+            return null;
+        }
+        // Remove TODOS os prefixos "Bearer " (case insensitive), duplicados ou não.
+        // Exemplos:
+        //   "Bearer eyJ..."              → "eyJ..."
+        //   "Bearer Bearer eyJ..."       → "eyJ..."
+        //   "Bearer bearer Bearer eyJ..." → "eyJ..."
+        //   "eyJ..." (sem prefixo)       → "eyJ..."
+        String s = authHeader.trim();
+        while (s.length() > 7 && s.substring(0, 7).equalsIgnoreCase("Bearer ")) {
+            s = s.substring(7).trim();
+        }
+        return s;
     }
 }
