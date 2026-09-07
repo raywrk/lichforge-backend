@@ -17,7 +17,7 @@ public class PlayerCharacterController {
     @Autowired
     private PlayerCharacterService characterService;
 
-    @GetMapping("/account/{accountId}")
+    @GetMapping("/myaccount/{accountId}")
     public ResponseEntity<List<PlayerCharacter>> getByAccount(@PathVariable Long accountId) {
         List<PlayerCharacter> characters = characterService.listByAccount(accountId);
         return ResponseEntity.ok(characters);

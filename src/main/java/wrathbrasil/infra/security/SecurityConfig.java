@@ -46,7 +46,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login-desktop").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/players/register").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/characters/account/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/players/confirm").permitAll()
                         .requestMatchers(HttpMethod.GET, "/site/wotlk/hero-stats").permitAll()
                         .requestMatchers("/webhook/**").permitAll()
