@@ -112,7 +112,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 banExpirations.put(key, now + BAN_DURATION_MS);
                 window.clear();
                 write429(response, String.format(
-                        "Você fez mais de %d requisições em pouco tempo. Bloqueado por 10 minutos.",
+                        "Você fez mais de %d requisições em pouco tempo.",
                         STRIKE_MAX_REQUESTS
                 ));
                 return;
