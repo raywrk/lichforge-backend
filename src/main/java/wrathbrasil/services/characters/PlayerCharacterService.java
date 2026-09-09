@@ -8,6 +8,7 @@ import wrathbrasil.dto.HeroStatsResponse;
 import wrathbrasil.exceptions.RegraNegocioException;
 import wrathbrasil.repositories.auth.AccountRepository;
 import wrathbrasil.repositories.characters.PlayerCharacterRepository;
+import wrathbrasil.repositories.charactersPanda.PlayerCharacterPandaRepository;
 import wrathbrasil.services.auth.TurnstileService;
 
 import java.util.List;
@@ -16,6 +17,9 @@ import java.util.List;
 public class PlayerCharacterService {
     @Autowired
     private PlayerCharacterRepository characterRepository;
+
+    @Autowired
+    private PlayerCharacterPandaRepository characterPandaRepository;
 
     @Autowired
     private TurnstileService turnstileService;
@@ -33,10 +37,19 @@ public class PlayerCharacterService {
     @Transactional(readOnly = true, transactionManager = "charactersTransactionManager")
     public HeroStatsResponse getHeroStats(String captchaToken) {
 
-        if (!turnstileService.validate(captchaToken)) {
-            throw new RegraNegocioException("Captcha inválido.");
-        }
+        // if (!turnstileService.validate(captchaToken)) {
+        //     throw new RegraNegocioException("Captcha inválido.");
+        // }
         return characterRepository.getHeroStats();
+    }
+
+    @Transactional(readOnly = true, transactionManager = "charactersPandaTransactionManager")
+    public HeroStatsResponse getHeroStatsPanda(String captchaToken) {
+
+//        if (!turnstileService.validate(captchaToken)) {
+//            throw new RegraNegocioException("Captcha inválido.");
+//        }
+        return characterPandaRepository.getHeroStats();
     }
 
 }

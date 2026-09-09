@@ -93,6 +93,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
             "/api/players/register"
     );
 
+    private static final Set<String> TWO_SECONDS = Set.of(
+            "/site/wotlk/hero-stats",
+            "/site/mop/hero-stats"
+    );
 
     private static final Set<String> SHOP_ROUTES = Set.of(
             "/api/v1/shop/checkout",
@@ -149,6 +153,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
         // cadastro
         if (TEN_SECONDS.contains(path)) {
             return 10;
+        }
+
+        // stats / consulta pública
+        if (TWO_SECONDS.contains(path)) {
+            return 2;
         }
 
         // shop

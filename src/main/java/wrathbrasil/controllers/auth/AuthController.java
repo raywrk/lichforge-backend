@@ -37,9 +37,9 @@ public class AuthController {
             throw new RegraNegocioException("Conta não confirmada");
         }
 
-        if (!turnstileService.validate(body.captchaToken())) {
-            throw new IllegalArgumentException("Captcha inválido.");
-        }
+//        if (!turnstileService.validate(body.captchaToken())) {
+//            throw new IllegalArgumentException("Captcha inválido.");
+//        }
 
         if(passwordEncoder.matches(body.password(), user.getPasswordHash())) {
             String token = this.tokenService.generateToken(user);

@@ -18,7 +18,7 @@ import javax.sql.DataSource;
 @Configuration
 @EnableTransactionManagement
 @EnableJpaRepositories(
-        basePackages = "wrathbrasil.repositories.characters", // Pacote exclusivo para repos de personagens
+        basePackages = "wrathbrasil.repositories.characters",
         entityManagerFactoryRef = "charactersEntityManagerFactory",
         transactionManagerRef = "charactersTransactionManager"
 )

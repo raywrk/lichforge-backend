@@ -48,6 +48,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/players/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/players/confirm").permitAll()
                         .requestMatchers(HttpMethod.GET, "/site/wotlk/hero-stats").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/site/mop/hero-stats").permitAll()
                         .requestMatchers("/webhook/**").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()

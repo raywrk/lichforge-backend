@@ -18,8 +18,14 @@ public class SiteController {
     private PlayerCharacterService characterService;
 
     @GetMapping("/wotlk/hero-stats")
-    public ResponseEntity<HeroStatsResponse> heroStats(
+    public ResponseEntity<HeroStatsResponse> heroStatsLk(
             @RequestParam(required = false) String captchaToken) {
         return ResponseEntity.ok(characterService.getHeroStats(captchaToken));
+    }
+
+    @GetMapping("/mop/hero-stats")
+    public ResponseEntity<HeroStatsResponse> heroStatsPanda(
+            @RequestParam(required = false) String captchaToken) {
+        return ResponseEntity.ok(characterService.getHeroStatsPanda(captchaToken));
     }
 }
