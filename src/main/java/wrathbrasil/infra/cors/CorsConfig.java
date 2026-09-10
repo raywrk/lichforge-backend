@@ -23,7 +23,8 @@ public class CorsConfig {
                 "http://localhost:52140",
                 "https://wrathbrasil.com.br",
                 "https://www.wrathbrasil.shop",
-                "https://www.wrathbrasil.com.br"
+                "https://www.wrathbrasil.com.br",
+                "https://sphere-wow.com"
         ));
 
         configuration.setAllowedMethods(List.of(
