@@ -11,7 +11,7 @@ import java.util.Map;
 @Service
 public class TurnstileService {
 
-    @Value("0x4AAAAAADdUSDD-IiEnUDApqbA-aku1gLE")
+    @Value("0x4AAAAAADd5i2J_VFAQIEnrxqNH0yRzOjw")
     private String secret;
 
     private final RestTemplate restTemplate = new RestTemplate();
