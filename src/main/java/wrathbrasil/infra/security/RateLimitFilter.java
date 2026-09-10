@@ -34,7 +34,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     // ===== Grupos de rotas =====
     private static final Set<String> TEN_SECONDS = Set.of(
-            "/api/players/register"
+            "/site/wotlk/register"
     );
 
     private static final Set<String> TWO_SECONDS = Set.of(
