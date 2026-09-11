@@ -45,13 +45,15 @@ public class EmailService {
     }
 
     private String buildResetPasswordHtml(String username, String newPassword) {
+        String u = escapeHtml(username);
+        String p = escapeHtml(newPassword);
         return """
             <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
                         max-width: 600px; margin: 0 auto;
                         background-color: #0b0d12; border-radius: 14px; overflow: hidden;
                         border: 1px solid #1e2230;">
               <div style="padding: 32px 28px;
-                          background: linear-gradient(135deg, #0e1426 0%, #111a36 100%);">
+                          background: linear-gradient(135deg, #0e1426 0%%, #111a36 100%%);">
                 <h1 style="margin: 0 0 6px 0; color: #fefefe; font-size: 26px; letter-spacing: .4px;">
                   🔑 Recuperação de senha
                 </h1>
@@ -61,7 +63,7 @@ public class EmailService {
               </div>
 
               <div style="padding: 28px; color: #e7eaf5; font-size: 15px; line-height: 1.6;">
-                <p>Olá, <strong style="color: #ffd968;">%s</strong>!</p>
+                <p>Olá, <strong style="color: #ffd968;">{username}</strong>!</p>
 
                 <p>Você solicitou a redefinição da sua senha. Segue sua nova senha temporária:</p>
 
@@ -73,7 +75,7 @@ public class EmailService {
                                letter-spacing: 1.2px;">Sua nova senha</span>
                   <div style="margin-top: 8px; font-size: 26px; font-weight: 700;
                               color: #79d28f; letter-spacing: 2px;">
-                    %s
+                    {password}
                   </div>
                 </div>
 
@@ -95,7 +97,9 @@ public class EmailService {
                 </div>
               </div>
             </div>
-        """.formatted(escapeHtml(username), escapeHtml(newPassword));
+        """
+        .replace("{username}", u)
+        .replace("{password}", p);
     }
 
     private String escapeHtml(String s) {
