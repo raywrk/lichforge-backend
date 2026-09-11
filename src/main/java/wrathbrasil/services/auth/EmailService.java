@@ -79,9 +79,6 @@ public class EmailService {
                   </div>
                 </div>
 
-                <p>Recomendamos que você altere essa senha assim que possível no painel da conta
-                   ou no jogo através do comando <code>.account password</code>.</p>
-
                 <p style="color: #9aa3bf; font-size: 13px; margin-top: 24px;">
                   Se você não solicitou essa recuperação, ignore este e-mail e sua senha
                   permanecerá inalterada.
