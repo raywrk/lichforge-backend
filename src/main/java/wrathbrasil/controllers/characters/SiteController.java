@@ -5,17 +5,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import wrathbrasil.domain.auth.AccountWrathBrasil;
-import wrathbrasil.domain.characters.PlayerCharacter;
 import wrathbrasil.dto.ErrorResponse;
 import wrathbrasil.dto.HeroStatsResponse;
-import wrathbrasil.dto.OnlineCountResponse;
 import wrathbrasil.dto.RegisterRequest;
-import wrathbrasil.repositories.exeptions.UsernameAlreadyExistsException;
+import wrathbrasil.dto.SuccessResponse;
+import wrathbrasil.repositories.exeptions.RegraNegocioException;
 import wrathbrasil.services.auth.AccountWrathBrasilService;
 import wrathbrasil.services.auth.AzerothSoapService;
 import wrathbrasil.services.characters.PlayerCharacterService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/site")
@@ -41,7 +38,7 @@ public class SiteController {
         try {
             AccountWrathBrasil created = service.createPendingAccount(request);
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
-        } catch (UsernameAlreadyExistsException e) {
+        } catch (RegraNegocioException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(e.getMessage()) {
                     });
@@ -56,7 +53,7 @@ public class SiteController {
         try {
             String message = service.confirmAccount(token);
             azerothService.executeCommand("svipreload");
-            return ResponseEntity.ok(message); // 200 OK com mensagem de sucesso
+            return ResponseEntity.ok(new SuccessResponse(message));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(e.getMessage()) {

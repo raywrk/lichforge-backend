@@ -3,6 +3,7 @@ package wrathbrasil.controllers.auth;
 import org.springframework.web.bind.annotation.*;
 import wrathbrasil.domain.auth.AccountWrathBrasil;
 import wrathbrasil.domain.auth.Notice;
+import wrathbrasil.dto.ForgotPasswordRequest;
 import wrathbrasil.dto.LoginDesktopRequestDTO;
 import wrathbrasil.dto.LoginRequestDTO;
 import wrathbrasil.dto.ResponseDTO;
@@ -13,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
+import wrathbrasil.dto.SuccessResponse;
+import wrathbrasil.services.auth.AccountWrathBrasilService;
 import wrathbrasil.services.auth.TurnstileService;
 import wrathbrasil.services.auth.TurnstileShopService;
 
@@ -29,6 +32,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final TurnstileShopService turnstileService;
+    private final AccountWrathBrasilService accountService;
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody LoginRequestDTO body){
@@ -46,6 +50,12 @@ public class AuthController {
             return ResponseEntity.ok(new ResponseDTO(user.getId(), user.getFullName(), token, user.getAccountId()));
         }
         return ResponseEntity.badRequest().build();
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<SuccessResponse> forgotPassword(@RequestBody ForgotPasswordRequest request) throws Exception {
+        String message = accountService.forgotPassword(request);
+        return ResponseEntity.ok(new SuccessResponse(message));
     }
 
 //    @PostMapping("/login-desktop")
