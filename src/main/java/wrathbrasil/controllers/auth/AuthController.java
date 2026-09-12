@@ -72,35 +72,35 @@ public class AuthController {
 //        return ResponseEntity.badRequest().build();
 //    }
 
-//    @PostMapping("/login-desktop")
-//    public ResponseEntity loginDesktop(@RequestBody LoginDesktopRequestDTO body) {
-//        AccountWrathBrasil user = this.repository.findByEmail(body.email())
-//                .orElseThrow(() -> new RuntimeException("User not found"));
-//
-//        if (!user.getConfirmed()) {
-//            throw new RegraNegocioException("Conta não confirmada");
-//        }
-//
-//        if (passwordEncoder.matches(body.password(), user.getPasswordHash())) {
-//            user.setLastLogin(
-//                    LocalDateTime.now(ZoneId.of("America/Sao_Paulo"))
-//            );
-//            repository.save(user);
-//
-//            String token = this.tokenService.generateToken(user);
-//
-//            return ResponseEntity.ok(
-//                    new ResponseDTO(
-//                            user.getId(),
-//                            user.getFullName(),
-//                            token,
-//                            user.getAccountId()
-//                    )
-//            );
-//        }
-//
-//        return ResponseEntity.badRequest().build();
-//    }
+    @PostMapping("/login-desktop")
+    public ResponseEntity loginDesktop(@RequestBody LoginDesktopRequestDTO body) {
+        AccountWrathBrasil user = this.repository.findByEmail(body.email())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!user.getConfirmed()) {
+            throw new RegraNegocioException("Conta não confirmada");
+        }
+
+        if (passwordEncoder.matches(body.password(), user.getPasswordHash())) {
+            user.setLastLogin(
+                    LocalDateTime.now(ZoneId.of("America/Sao_Paulo"))
+            );
+            repository.save(user);
+
+            String token = this.tokenService.generateToken(user);
+
+            return ResponseEntity.ok(
+                    new ResponseDTO(
+                            user.getId(),
+                            user.getFullName(),
+                            token,
+                            user.getAccountId()
+                    )
+            );
+        }
+
+        return ResponseEntity.badRequest().build();
+    }
 
 
 }
