@@ -24,7 +24,10 @@ public class CorsConfig {
                 "https://wrathbrasil.com.br",
                 "https://www.wrathbrasil.shop",
                 "https://www.wrathbrasil.com.br",
-                "https://sphere-wow.com"
+                "https://www.wrathbrasil.shop",
+                "https://wrathbrasil.shop",
+                "https://sphere-wow.com",
+                "https://www.sphere-wow.com"
         ));
 
         configuration.setAllowedMethods(List.of(

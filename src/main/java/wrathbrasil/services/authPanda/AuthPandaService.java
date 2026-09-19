@@ -85,7 +85,7 @@ public class AuthPandaService {
         return "Conta criada com sucesso no servidor Panda!";
     }
 
-    @Transactional
+    @Transactional(transactionManager = "authPandaTransactionManager", rollbackFor = Exception.class)
     public AccountPanda register(RegisterRequest request, String clientIp) {
 
         if (accountRepository.existsByUsernameIgnoreCase(request.getUsername())) {
