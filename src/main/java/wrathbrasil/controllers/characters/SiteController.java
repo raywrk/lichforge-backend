@@ -92,8 +92,8 @@ public class SiteController {
     @PostMapping("/mop/register")
     public ResponseEntity<?> registerMop(@RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
         try {
-            AccountPanda created = authPandaService.register(request, getClientIp(httpRequest));
-            return ResponseEntity.status(HttpStatus.CREATED).body(created);
+            authPandaService.registerSoap(request, getClientIp(httpRequest));
+            return ResponseEntity.status(HttpStatus.CREATED).build();
         } catch (RegraNegocioException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(e.getMessage()) {

@@ -24,11 +24,13 @@ public class AuthPandaService {
 
     private final AccountPandaRepository accountRepository;
     private final TurnstileService turnstileService;
+    private final PandaSoapService pandaSoapService;
 
-    public AuthPandaService(AccountPandaRepository accountRepository, TurnstileService turnstileService)
+    public AuthPandaService(AccountPandaRepository accountRepository, TurnstileService turnstileService, PandaSoapService pandaSoapService)
     {
         this.accountRepository = accountRepository;
         this.turnstileService = turnstileService;
+        this.pandaSoapService = pandaSoapService;
     }
 
     public static String shaPassword(String username, String password) {
@@ -48,10 +50,39 @@ public class AuthPandaService {
         }
     }
 
+    @Transactional(transactionManager = "authPandaTransactionManager", rollbackFor = Exception.class)
+    public void registerSoap(RegisterRequest request, String clientIp) throws Exception {
+        String username = request.getUsername() == null ? null : request.getUsername().trim();
+        String email = request.getEmail() == null ? null : request.getEmail().trim();
+        String password = request.getPassword() == null ? null : request.getPassword();
+
+        if (username == null || username.isBlank()) {
+            throw new RegraNegocioException("Informe um nome de usuário válido.");
+        }
+        if (email == null || email.isBlank()) {
+            throw new RegraNegocioException("Informe um e-mail válido.");
+        }
+        if (password == null || password.isBlank()) {
+            throw new RegraNegocioException("Informe uma senha válida.");
+        }
+
+        if (accountRepository.existsByUsernameIgnoreCase(username)) {
+            throw new RegraNegocioException("Usuário já existe!");
+        }
+        if (accountRepository.existsByEmailIgnoreCase(email)) {
+            throw new RegraNegocioException("E-mail já existe!");
+        }
+
+       if (!turnstileService.validate(request.getCaptchaToken())) {
+           throw new IllegalArgumentException("Captcha inválido.");
+       }
+        String cleanUser = username.toUpperCase();
+        String cleanPass = password;
+        pandaSoapService.createAccount(cleanUser, cleanPass, email);
+    }
+
     @Transactional
     public AccountPanda register(RegisterRequest request, String clientIp) {
-        List<String> errors = new ArrayList<>();
-
 
         if (accountRepository.existsByUsernameIgnoreCase(request.getUsername())) {
             throw new RegraNegocioException("Usuário já existe!");
