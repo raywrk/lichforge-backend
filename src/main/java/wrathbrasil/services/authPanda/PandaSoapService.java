@@ -84,7 +84,7 @@ public class PandaSoapService {
         String auth = soapUser + ":" + soapPass;
         String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
         conn.setRequestProperty("Authorization", "Basic " + encodedAuth);
-        conn.setRequestProperty("Content-Type", "text/xml");
+        conn.setRequestProperty("Content-Type", "application/xml");
 
         try (OutputStream os = conn.getOutputStream()) {
             os.write(xml.getBytes());
