@@ -88,19 +88,19 @@ public class SiteController {
         }
         return ip;
     }
-//
-//    @PostMapping("/mop/register")
-//    public ResponseEntity<?> registerMop(@RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
-//        try {
-//            String result = authPandaService.registerSoap(request);
-//            return ResponseEntity.status(HttpStatus.CREATED).body(new SuccessResponse(result));
-//        } catch (RegraNegocioException e) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-//                    .body(new ErrorResponse(e.getMessage()) {
-//                    });
-//        } catch (Exception e) {
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//                    .body(new ErrorResponse("Erro inesperado: " + e.getMessage()));
-//        }
-//    }
+
+    @PostMapping("/mop/register")
+    public ResponseEntity<?> registerMop(@RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
+        try {
+            AccountPanda created = authPandaService.register(request, getClientIp(httpRequest));
+            return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        } catch (RegraNegocioException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(e.getMessage()) {
+                    });
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Erro inesperado: " + e.getMessage()));
+        }
+    }
 }

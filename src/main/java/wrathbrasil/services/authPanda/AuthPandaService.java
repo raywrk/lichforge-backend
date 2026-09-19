@@ -99,6 +99,7 @@ public class AuthPandaService {
         if (!turnstileService.validate(request.getCaptchaToken())) {
             throw new IllegalArgumentException("Captcha inválido.");
         }
+
         AccountPanda account = new AccountPanda();
         account.setUsername(request.getUsername().toUpperCase());
         account.setShaPassHash(shaPassword(request.getUsername(), request.getPassword()));
