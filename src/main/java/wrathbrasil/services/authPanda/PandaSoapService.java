@@ -59,13 +59,17 @@ public class PandaSoapService {
     }
 
     public String executeCommand(String command) throws Exception {
-        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
-                "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\" " +
+        String xml = "<SOAP-ENV:Envelope " +
+                "xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\" " +
                 "xmlns:SOAP-ENC=\"http://schemas.xmlsoap.org/soap/encoding/\" " +
                 "xmlns:xsi=\"http://www.w3.org/1999/XMLSchema-instance\" " +
                 "xmlns:xsd=\"http://www.w3.org/1999/XMLSchema\" " +
                 "xmlns:ns1=\"urn:TC\">" +
-                "<SOAP-ENV:Body><ns1:executeCommand><command>" + command + "</command></ns1:executeCommand></SOAP-ENV:Body>" +
+                "<SOAP-ENV:Body>" +
+                "<ns1:executeCommand>" +
+                "<command>" + command + " </command>" +
+                "</ns1:executeCommand>" +
+                "</SOAP-ENV:Body>" +
                 "</SOAP-ENV:Envelope>";
 
         URL url = new URL(getSoapUrl());

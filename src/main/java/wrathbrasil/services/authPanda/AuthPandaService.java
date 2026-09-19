@@ -50,8 +50,7 @@ public class AuthPandaService {
         }
     }
 
-    @Transactional(transactionManager = "authPandaTransactionManager", rollbackFor = Exception.class)
-    public void registerSoap(RegisterRequest request, String clientIp) throws Exception {
+    public String registerSoap(RegisterRequest request) throws Exception {
         String username = request.getUsername() == null ? null : request.getUsername().trim();
         String email = request.getEmail() == null ? null : request.getEmail().trim();
         String password = request.getPassword() == null ? null : request.getPassword();
@@ -73,12 +72,16 @@ public class AuthPandaService {
             throw new RegraNegocioException("E-mail já existe!");
         }
 
-       if (!turnstileService.validate(request.getCaptchaToken())) {
-           throw new IllegalArgumentException("Captcha inválido.");
-       }
+//        if (!turnstileService.validate(request.getCaptchaToken())) {
+//            throw new IllegalArgumentException("Captcha inválido.");
+//        }
+
         String cleanUser = username.toUpperCase();
-        String cleanPass = password;
-        pandaSoapService.createAccount(cleanUser, cleanPass, email);
+
+        // Registra a conta diretamente no servidor Panda via SOAP (create + email juntos)
+        pandaSoapService.createAccount(cleanUser, password, email);
+
+        return "Conta criada com sucesso no servidor Panda!";
     }
 
     @Transactional
