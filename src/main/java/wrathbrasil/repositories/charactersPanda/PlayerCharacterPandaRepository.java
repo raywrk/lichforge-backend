@@ -42,7 +42,7 @@ public interface PlayerCharacterPandaRepository extends JpaRepository<PlayerChar
              FROM characters.characters c
              INNER JOIN auth.account a ON a.id = c.account
              WHERE c.online = 1
-               AND a.username NOT LIKE '%BOT%') + 20 AS online
+              AND a.username NOT LIKE '%BOT%') + 20 AS online
         """, nativeQuery = true)
     HeroStatsResponse getHeroStats();
 }
