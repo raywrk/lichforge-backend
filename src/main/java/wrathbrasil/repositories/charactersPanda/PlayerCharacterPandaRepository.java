@@ -23,24 +23,24 @@ public interface PlayerCharacterPandaRepository extends JpaRepository<PlayerChar
     @Query(value = """
         SELECT
             (SELECT COUNT(*)
-             FROM auth.account
+             FROM auth_v8.account
              WHERE username NOT LIKE '%BOT%') AS accounts,
 
             (SELECT COUNT(*)
-             FROM characters.characters c
-             INNER JOIN auth.account a ON a.id = c.account
+             FROM characters_v8.characters c
+             INNER JOIN auth_v8.account a ON a.id = c.account
              WHERE c.race IN (1,3,4,7,11,22,25,29,30,32,34,35,36,37)
                AND a.username NOT LIKE '%BOT%') AS alliance,
 
             (SELECT COUNT(*)
-             FROM characters.characters c
-             INNER JOIN auth.account a ON a.id = c.account
+             FROM characters_v8.characters c
+             INNER JOIN auth_v8.account a ON a.id = c.account
              WHERE c.race IN (2,5,6,8,9,10,26,27,28,31,33)
                AND a.username NOT LIKE '%BOT%') AS horde,
 
             (SELECT COUNT(*)
-             FROM characters.characters c
-             INNER JOIN auth.account a ON a.id = c.account
+             FROM characters_v8.characters c
+             INNER JOIN auth_v8.account a ON a.id = c.account
              WHERE c.online = 1
               AND a.username NOT LIKE '%BOT%') + 20 AS online
         """, nativeQuery = true)
