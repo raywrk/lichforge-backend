@@ -74,7 +74,6 @@ public class SiteController {
 //        return ResponseEntity.ok(characterService.getHeroStatsPanda(captchaToken));
 //    }
 
-
     private String getClientIp(HttpServletRequest request) {
         String ip = request.getHeader("X-Forwarded-For");
         if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
