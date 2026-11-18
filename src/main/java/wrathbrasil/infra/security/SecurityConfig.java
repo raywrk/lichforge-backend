@@ -46,7 +46,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login-desktop").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/forgot-password").permitAll()
-//                        .requestMatchers(HttpMethod.GET, "/site/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/site/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/site/**").permitAll()
                         .requestMatchers("/webhook/**").permitAll()
                         .requestMatchers("/error").permitAll()
