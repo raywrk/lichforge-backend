@@ -27,6 +27,10 @@ public class AccountPending {
     @Column(nullable = false, length = 255)
     private String email;
 
+    /** Código ?ref= capturado no cadastro; o VIP é creditado ao indicador no /confirm. */
+    @Column(name = "referral_code", length = 12)
+    private String referralCode;
+
     @Column(nullable = false, columnDefinition = "BINARY(32)")
     private byte[] salt;
 

@@ -60,52 +60,52 @@ public class EmailService {
         String u = escapeHtml(username);
         String l = escapeHtml(link);
         return """
-            <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                        max-width: 600px; margin: 0 auto;
-                        background-color: #0b0d12; border-radius: 14px; overflow: hidden;
-                        border: 1px solid #1e2230;">
-              <div style="padding: 32px 28px;
-                          background: linear-gradient(135deg, #0e1426 0%%, #111a36 100%%);">
-                <h1 style="margin: 0 0 6px 0; color: #fefefe; font-size: 26px; letter-spacing: .4px;">
-                  ✨ Confirme sua conta
-                </h1>
-                <p style="margin: 0; color: #c9cfe0; font-size: 14px;">
-                  LichForge — falta pouco para entrar no jogo.
-                </p>
-              </div>
-
-              <div style="padding: 28px; color: #e7eaf5; font-size: 15px; line-height: 1.6;">
-                <p>Olá, <strong style="color: #ffd968;">{username}</strong>!</p>
-
-                <p>Seu cadastro foi recebido. Para criar a conta e liberar o login no jogo, confirme seu e-mail.</p>
-
-                <p style="text-align: center; margin: 26px 0;">
-                  <a href="{link}" style="display: inline-block; padding: 13px 28px;
-                     background: #ffd968; color: #12151f; text-decoration: none;
-                     border-radius: 8px; font-weight: 700;">
-                    Confirmar conta
-                  </a>
-                </p>
-
-                <p style="color: #9aa3bf; font-size: 13px;">
-                  O link vale por 24 horas. Se você não fez esse cadastro, ignore este e-mail.
-                </p>
-
-                <p style="color: #7a819a; font-size: 12px; word-break: break-all;">
-                  Se o botão não funcionar, copie este endereço no navegador:<br />
-                  {link}
-                </p>
-
-                <div style="margin-top: 28px;
-                            border-top: 1px solid #1c233a;
-                            padding-top: 16px;
-                            font-size: 12px;
-                            color: #7a819a;">
-                  <strong style="color: #cfd6ee;">LichForge</strong> &mdash; este e-mail foi enviado automaticamente,
-                  por favor não responda esta mensagem.
-                </div>
-              </div>
-            </div>
+            <!-- LichForge · e-mail de confirmação de conta. Campos entre chaves: username, link (aparece duas vezes) e siteUrl (endereço do site, sem barra no fim). -->
+                    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&amp;family=New+Rocker&amp;display=swap">
+                    <div lang="pt-BR" style="margin:0; padding:32px 12px; background-color:#0a0d11;">
+                      <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+                      <div style="max-width:600px; margin:0 auto; background-color:#12171c; border:1px solid #05070a; font-family:'Alegreya Sans', 'Segoe UI', Arial, Helvetica, sans-serif;">
+                
+                        <!-- topo: o logo do site sobre o ferro, com a linha de brasa da forja embaixo -->
+                        <div style="padding:26px 16px 22px; text-align:center; background-color:#0e1317; border-bottom:3px solid #b9420c;">
+                          <a href="{siteUrl}" style="text-decoration:none;"><img src="https://www.lichforge.com.br/arte/logo-720.avif" width="296" height="104" alt="LichForge" style="display:inline-block; width:296px; height:104px; border:0; outline:none; color:#f1c768; font-family:Georgia, 'Times New Roman', serif; font-size:30px; font-weight:bold; line-height:104px;"></a>
+                        </div>
+                
+                        <div style="padding:30px 28px 4px; color:#e9e1cf; font-size:17px; line-height:26px;">
+                          <h1 style="margin:0 0 18px; font-family:'New Rocker', Georgia, 'Times New Roman', serif; font-size:31px; line-height:38px; font-weight:normal; color:#f1c768;">Confirme sua conta</h1>
+                
+                          <p style="margin:0 0 18px;">Falta pouco para entrar no jogo. Seu cadastro foi recebido e este é o seu login:</p>
+                
+                          <!-- o login gravado na plaqueta de aço, como na tela de conta criada do site -->
+                          <div style="margin:0 0 22px; padding:3px; background-color:#05070a;">
+                            <div style="padding:16px 14px 14px; text-align:center; background-color:#1c242a; border:1px solid #4a5761;">
+                              <span style="font-family:'New Rocker', Georgia, 'Times New Roman', serif; font-size:30px; line-height:36px; font-weight:bold; letter-spacing:3px; text-transform:uppercase; color:#dceaf2;">{username}</span>
+                            </div>
+                          </div>
+                
+                          <p style="margin:0 0 22px;">Para criar a conta e liberar a entrada no jogo, confirme o seu e-mail:</p>
+                
+                          <!-- botão dourado, como as abas abertas do site -->
+                          <div style="margin:0 0 28px; text-align:center;">
+                            <a href="{link}" style="display:inline-block; padding:14px 34px 12px; background-color:#e0a645; border:1px solid #05070a; border-bottom:4px solid #a9691f; border-radius:3px; color:#2a1605; font-size:17px; line-height:22px; font-weight:bold; text-decoration:none;">Confirmar conta</a>
+                          </div>
+                
+                          <!-- aviso na chapa fria do site -->
+                          <div style="margin:0 0 22px; padding:13px 16px; background-color:#10222d; border:1px solid #3f7f9e; color:#dcf2fb; font-size:15px; line-height:22px;">
+                            O link vale por 24 horas. Se você não fez esse cadastro, é só ignorar este e-mail: nenhuma conta será criada.
+                          </div>
+                
+                          <!-- o endereço inteiro, para quem não consegue clicar no botão -->
+                          <p style="margin:0 0 8px; color:#a3afb8; font-size:14px; line-height:20px;">Se o botão não funcionar, copie este endereço no navegador:</p>
+                          <div style="margin:0 0 28px; padding:10px 12px; background-color:#080b0e; border:1px solid #05070a; border-bottom:2px solid #44515b; font-family:Consolas, Menlo, 'Courier New', monospace; font-size:13px; line-height:19px; color:#ffd48a; word-break:break-all; overflow-wrap:anywhere;">{link}</div>
+                        </div>
+                
+                        <div style="padding:16px 28px 22px; border-top:1px solid #232b32; color:#8d9aa4; font-size:13px; line-height:19px;">
+                          <strong style="color:#cfc6b3;">LichForge</strong> &middot; e-mail automático, não precisa responder.
+                        </div>
+                      </div>
+                      <!--[if mso]></td></tr></table><![endif]-->
+                    </div>
         """
         .replace("{username}", u)
         .replace("{link}", l);
@@ -114,54 +114,97 @@ public class EmailService {
     private String buildResetPasswordHtml(String username, String newPassword) {
         String u = escapeHtml(username);
         String p = escapeHtml(newPassword);
+//        return """
+//            <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+//                        max-width: 600px; margin: 0 auto;
+//                        background-color: #0b0d12; border-radius: 14px; overflow: hidden;
+//                        border: 1px solid #1e2230;">
+//              <div style="padding: 32px 28px;
+//                          background: linear-gradient(135deg, #0e1426 0%%, #111a36 100%%);">
+//                <h1 style="margin: 0 0 6px 0; color: #fefefe; font-size: 26px; letter-spacing: .4px;">
+//                  🔑 Recuperação de senha
+//                </h1>
+//                <p style="margin: 0; color: #c9cfe0; font-size: 14px;">
+//                  LichForge — sua senha temporária está abaixo.
+//                </p>
+//              </div>
+//
+//              <div style="padding: 28px; color: #e7eaf5; font-size: 15px; line-height: 1.6;">
+//                <p>Olá, <strong style="color: #ffd968;">{username}</strong>!</p>
+//
+//                <p>Você solicitou a redefinição da sua senha. Segue sua nova senha temporária:</p>
+//
+//                <div style="margin: 20px 0; padding: 18px 22px;
+//                            background: #0f1529;
+//                            border: 1px dashed #2d3a63; border-radius: 10px;
+//                            text-align: center;">
+//                  <span style="font-size: 12px; color: #93a0c2; text-transform: uppercase;
+//                               letter-spacing: 1.2px;">Sua nova senha</span>
+//                  <div style="margin-top: 8px; font-size: 26px; font-weight: 700;
+//                              color: #79d28f; letter-spacing: 2px;">
+//                    {password}
+//                  </div>
+//                </div>
+//
+//                <p style="color: #9aa3bf; font-size: 13px; margin-top: 24px;">
+//                  Se você não solicitou essa recuperação, ignore este e-mail e sua senha
+//                  permanecerá inalterada.
+//                </p>
+//
+//                <div style="margin-top: 28px;
+//                            border-top: 1px solid #1c233a;
+//                            padding-top: 16px;
+//                            font-size: 12px;
+//                            color: #7a819a;">
+//                  <strong style="color: #cfd6ee;">LichForge</strong> &mdash; o email foi enviado automaticamente,
+//                  por favor não responda esta mensagem.
+//                </div>
+//              </div>
+//            </div>
+//        """
         return """
-            <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                        max-width: 600px; margin: 0 auto;
-                        background-color: #0b0d12; border-radius: 14px; overflow: hidden;
-                        border: 1px solid #1e2230;">
-              <div style="padding: 32px 28px;
-                          background: linear-gradient(135deg, #0e1426 0%%, #111a36 100%%);">
-                <h1 style="margin: 0 0 6px 0; color: #fefefe; font-size: 26px; letter-spacing: .4px;">
-                  🔑 Recuperação de senha
-                </h1>
-                <p style="margin: 0; color: #c9cfe0; font-size: 14px;">
-                  LichForge — sua senha temporária está abaixo.
-                </p>
-              </div>
-
-              <div style="padding: 28px; color: #e7eaf5; font-size: 15px; line-height: 1.6;">
-                <p>Olá, <strong style="color: #ffd968;">{username}</strong>!</p>
-
-                <p>Você solicitou a redefinição da sua senha. Segue sua nova senha temporária:</p>
-
-                <div style="margin: 20px 0; padding: 18px 22px;
-                            background: #0f1529;
-                            border: 1px dashed #2d3a63; border-radius: 10px;
-                            text-align: center;">
-                  <span style="font-size: 12px; color: #93a0c2; text-transform: uppercase;
-                               letter-spacing: 1.2px;">Sua nova senha</span>
-                  <div style="margin-top: 8px; font-size: 26px; font-weight: 700;
-                              color: #79d28f; letter-spacing: 2px;">
-                    {password}
+                <!-- LichForge · e-mail de recuperação de senha. Campos entre chaves: username, password e siteUrl (endereço do site, sem barra no fim). -->
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&amp;family=New+Rocker&amp;display=swap">
+                <div lang="pt-BR" style="margin:0; padding:32px 12px; background-color:#0a0d11;">
+                  <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+                  <div style="max-width:600px; margin:0 auto; background-color:#12171c; border:1px solid #05070a; font-family:'Alegreya Sans', 'Segoe UI', Arial, Helvetica, sans-serif;">
+                
+                    <!-- topo: o logo do site sobre o ferro, com a linha de brasa da forja embaixo -->
+                    <div style="padding:26px 16px 22px; text-align:center; background-color:#0e1317; border-bottom:3px solid #b9420c;">
+                      <a href="{siteUrl}" style="text-decoration:none;"><img src="https://www.lichforge.com.br/arte/logo-720.avif" width="296" height="104" alt="LichForge" style="display:inline-block; width:296px; height:104px; border:0; outline:none; color:#f1c768; font-family:Georgia, 'Times New Roman', serif; font-size:30px; font-weight:bold; line-height:104px;"></a>
+                    </div>
+                
+                    <div style="padding:30px 28px 4px; color:#e9e1cf; font-size:17px; line-height:26px;">
+                      <h1 style="margin:0 0 18px; font-family:'New Rocker', Georgia, 'Times New Roman', serif; font-size:31px; line-height:38px; font-weight:normal; color:#f1c768;">Recuperação de senha</h1>
+                
+                      <p style="margin:0 0 14px;">Olá, <strong style="color:#ffffff;">{username}</strong>.</p>
+                      <p style="margin:0 0 18px;">Recebemos o pedido para recuperar a senha da sua conta. Entre com esta senha temporária:</p>
+                
+                      <!-- a senha, na mesma caixa funda do comando de realmlist do site -->
+                      <div style="margin:0 0 24px; padding:18px 16px 16px; text-align:center; background-color:#080b0e; border:1px solid #05070a; border-bottom:2px solid #44515b;">
+                        <span style="font-family:Consolas, Menlo, 'Courier New', monospace; font-size:28px; line-height:36px; font-weight:bold; letter-spacing:3px; color:#ffd48a;">{password}</span>
+                      </div>
+                
+                      <p style="margin:0 0 22px;">Depois de entrar, troque por uma senha só sua em <strong style="color:#ffffff;">Minha conta &rsaquo; Segurança</strong>. A mesma senha vale no navegador, no celular e no PC.</p>
+                
+                      <!-- botão dourado, como as abas abertas do site -->
+                      <div style="margin:0 0 28px; text-align:center;">
+                        <a href="{siteUrl}/conta?aba=seguranca" style="display:inline-block; padding:14px 30px 12px; background-color:#e0a645; border:1px solid #05070a; border-bottom:4px solid #a9691f; border-radius:3px; color:#2a1605; font-size:17px; line-height:22px; font-weight:bold; text-decoration:none;">Trocar minha senha</a>
+                      </div>
+                
+                      <!-- aviso na chapa fria do site -->
+                      <div style="margin:0 0 28px; padding:13px 16px; background-color:#10222d; border:1px solid #3f7f9e; color:#dcf2fb; font-size:15px; line-height:22px;">
+                        Não pediu essa recuperação? Entre com a senha acima e troque por uma nova assim mesmo. A equipe do LichForge nunca pede a sua senha.
+                      </div>
+                    </div>
+                
+                    <div style="padding:16px 28px 22px; border-top:1px solid #232b32; color:#8d9aa4; font-size:13px; line-height:19px;">
+                      <strong style="color:#cfc6b3;">LichForge</strong> &middot; e-mail automático, não precisa responder.
+                    </div>
                   </div>
+                  <!--[if mso]></td></tr></table><![endif]-->
                 </div>
-
-                <p style="color: #9aa3bf; font-size: 13px; margin-top: 24px;">
-                  Se você não solicitou essa recuperação, ignore este e-mail e sua senha
-                  permanecerá inalterada.
-                </p>
-
-                <div style="margin-top: 28px;
-                            border-top: 1px solid #1c233a;
-                            padding-top: 16px;
-                            font-size: 12px;
-                            color: #7a819a;">
-                  <strong style="color: #cfd6ee;">LichForge</strong> &mdash; o email foi enviado automaticamente,
-                  por favor não responda esta mensagem.
-                </div>
-              </div>
-            </div>
-        """
+                """
         .replace("{username}", u)
         .replace("{password}", p);
     }

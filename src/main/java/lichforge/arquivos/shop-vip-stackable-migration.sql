@@ -1,6 +1,8 @@
 -- LichForge: migração da loja para dias VIP + itens empilháveis/não empilháveis.
 -- A moeda continua gravada nas colunas antigas `wb_points` (compatibilidade).
 -- Execute no banco db1 (auth). Idempotente: pode ser executado mais de uma vez.
+-- Se o seu cliente SQL der erro 1064 com PREPARE, execute cada ALTER separadamente
+-- (um por vez, na mesma conexao). Erro 1060 = coluna ja existe: pode ignorar.
 
 SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.columns
     WHERE table_schema = DATABASE() AND table_name = 'shopitems' AND column_name = 'is_active'),

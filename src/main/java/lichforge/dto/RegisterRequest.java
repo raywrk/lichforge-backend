@@ -10,4 +10,5 @@ public class RegisterRequest {
     String passwordPlain;
     String email;
     String captchaToken;
+    String referralCode;
 }

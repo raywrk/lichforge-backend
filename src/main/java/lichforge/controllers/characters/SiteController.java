@@ -22,6 +22,7 @@ import lichforge.dto.SuccessResponse;
 import lichforge.exceptions.RegraNegocioException;
 import lichforge.services.auth.AccountService;
 import lichforge.services.auth.AccountVipService;
+import lichforge.services.auth.ReferralService;
 import lichforge.services.characters.PlayerCharacterService;
 
 import java.time.format.DateTimeFormatter;
@@ -36,6 +37,7 @@ public class SiteController {
     private final AccountService service;
     private final AccountVipService accountVipService;
     private final PlayerCharacterService playerCharacterService;
+    private final ReferralService referralService;
 
     @PostMapping("/wotlk/register")
     public ResponseEntity<?> registerNew(@RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
@@ -75,6 +77,25 @@ public class SiteController {
     @GetMapping("/wotlk/account/characters")
     public ResponseEntity<?> characters() {
         return ResponseEntity.ok(playerCharacterService.listByAccount(currentAccount().getId()));
+    }
+
+    /** Código, link e estatísticas de indicação da conta logada. */
+    @GetMapping("/wotlk/referral/me")
+    public ResponseEntity<?> referralMe() {
+        try {
+            return ResponseEntity.ok(referralService.me(currentAccount().getId()));
+        } catch (RegraNegocioException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Erro inesperado: " + e.getMessage()));
+        }
+    }
+
+    /** Checa um ?ref= antes do cadastro, sem exigir login. */
+    @GetMapping("/wotlk/referral/validate")
+    public ResponseEntity<?> referralValidate(@RequestParam("code") String code) {
+        return ResponseEntity.ok(referralService.validate(code));
     }
 
     @PostMapping("/wotlk/account/password")

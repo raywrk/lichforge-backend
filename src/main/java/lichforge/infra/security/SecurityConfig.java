@@ -40,7 +40,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/login", "/site/wotlk/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login-desktop").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/forgot-password", "/site/wotlk/forgot-password").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/site/wotlk/account", "/site/wotlk/account/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/site/wotlk/account", "/site/wotlk/account/**",
+                                "/site/wotlk/referral/me").authenticated()
                         .requestMatchers(HttpMethod.POST, "/site/wotlk/account/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/site/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/site/**").permitAll()

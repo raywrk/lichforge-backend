@@ -32,6 +32,7 @@ public class AccountService {
     private final RealmCharactersRepository realmCharactersRepository;
     private final TurnstileService turnstileService;
     private final EmailService emailService;
+    private final ReferralService referralService;
 
     private static final String ALPHANUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final int PASSWORD_LENGTH = 10;
@@ -42,13 +43,15 @@ public class AccountService {
                           AccountPendingRepository pendingRepository,
                           AccountVipRepository accountVipRepository,
                           RealmCharactersRepository realmCharactersRepository,
-                          TurnstileService turnstileService, EmailService emailService) {
+                          TurnstileService turnstileService, EmailService emailService,
+                          ReferralService referralService) {
         this.accountRepository = accountRepository;
         this.pendingRepository = pendingRepository;
         this.accountVipRepository = accountVipRepository;
         this.realmCharactersRepository = realmCharactersRepository;
         this.turnstileService = turnstileService;
         this.emailService = emailService;
+        this.referralService = referralService;
     }
 
     private String generateToken() {
@@ -117,6 +120,8 @@ public class AccountService {
         AccountPending pending = new AccountPending();
         pending.setUsername(upperUsername);
         pending.setEmail(email);
+        // Código inválido vira null: o cadastro não falha por causa de um link errado.
+        pending.setReferralCode(referralService.normalizeForPending(request.getReferralCode()));
         pending.setSalt(srp6.salt());
         pending.setVerifier(srp6.verifier());
         pending.setEmailToken(generateToken());
@@ -175,6 +180,9 @@ public class AccountService {
         // Por enquanto a conta entra sem dias VIP.
         accountVip.setSubscriptionDate(Instant.now().getEpochSecond());
         accountVipRepository.save(accountVip);
+
+        // Indicador ganha VIP somente aqui: conta nova confirmada, uma vez por indicado.
+        referralService.creditOnConfirm(account.getId(), pending.getReferralCode());
 
         pendingRepository.delete(pending);
         return "Conta confirmada com sucesso! Você já pode logar no jogo.";
