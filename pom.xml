@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
-	<artifactId>login-auth-api</artifactId>
+	<artifactId>lichforge-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>login-auth-api</name>
-	<description>Demo project for Spring Boot</description>
+	<name>lichforge-backend</name>
+	<description>Backend da LichForge (WotLK)</description>
 <!--	<properties>-->
 <!--		<java.version>17</java.version>-->
 <!--		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>-->
