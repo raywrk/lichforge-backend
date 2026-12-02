@@ -6,7 +6,7 @@ import lombok.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "cash_packages")
+@Table(name = "vip_packages")
 @Getter
 @Setter
 public class CashPackage {

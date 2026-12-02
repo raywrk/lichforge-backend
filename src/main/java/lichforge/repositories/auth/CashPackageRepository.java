@@ -6,4 +6,6 @@ import lichforge.domain.auth.CashPackage;
 
 @Repository
 public interface CashPackageRepository extends JpaRepository<CashPackage, String> {
+
+    java.util.List<CashPackage> findByActiveTrueOrderByPriceBRLAsc();
 }

@@ -19,16 +19,22 @@ import lichforge.dto.ErrorResponse;
 import lichforge.dto.ForgotPasswordRequest;
 import lichforge.dto.RegisterRequest;
 import lichforge.dto.SuccessResponse;
+import lichforge.dto.VipCheckoutRequest;
+import lichforge.dto.VipPackageResponse;
 import lichforge.exceptions.RegraNegocioException;
 import lichforge.services.auth.AccountService;
 import lichforge.services.auth.AccountVipService;
+import lichforge.services.auth.PaymentService;
 import lichforge.services.auth.ReferralService;
 import lichforge.services.characters.PlayerCharacterService;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/site")
 @RequiredArgsConstructor
@@ -38,6 +44,7 @@ public class SiteController {
     private final AccountVipService accountVipService;
     private final PlayerCharacterService playerCharacterService;
     private final ReferralService referralService;
+    private final PaymentService paymentService;
 
     @PostMapping("/wotlk/register")
     public ResponseEntity<?> registerNew(@RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
@@ -96,6 +103,30 @@ public class SiteController {
     @GetMapping("/wotlk/referral/validate")
     public ResponseEntity<?> referralValidate(@RequestParam("code") String code) {
         return ResponseEntity.ok(referralService.validate(code));
+    }
+
+    /** Pacotes VIP à venda. Público: a página mostra os preços mesmo antes do login. */
+    @GetMapping("/wotlk/vip/packages")
+    public ResponseEntity<List<VipPackageResponse>> vipPackages() {
+        return ResponseEntity.ok(paymentService.listActivePackages());
+    }
+
+    /** Abre o pagamento no Mercado Pago para a conta logada e devolve o endereço do checkout. */
+    @PostMapping("/wotlk/account/vip/checkout")
+    public ResponseEntity<?> vipCheckout(@RequestBody VipCheckoutRequest request) {
+        try {
+            String initPoint = paymentService.createPayment(currentAccount().getId(),
+                    request == null ? null : request.packageId());
+            return ResponseEntity.ok(Map.of("initPoint", initPoint));
+        } catch (RegraNegocioException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+        } catch (ResponseStatusException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Falha ao abrir o pagamento VIP", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Não foi possível abrir o pagamento agora. Tente de novo em instantes."));
+        }
     }
 
     @PostMapping("/wotlk/account/password")
