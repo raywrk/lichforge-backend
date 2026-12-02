@@ -146,11 +146,8 @@ public class AccountService {
             throw new RegraNegocioException("Token inválido ou expirado!");
         }
 
+        // O link não vence: expires_at continua sendo gravado, mas não bloqueia a confirmação.
         AccountPending pending = opt.get();
-        if (pending.getExpiresAt().isBefore(LocalDateTime.now())) {
-            pendingRepository.delete(pending);
-            throw new RegraNegocioException("Token inválido ou expirado!");
-        }
 
         // Se alguem criou a mesma conta enquanto o token estava pendente, nao duplica.
         if (accountRepository.existsByUsernameIgnoreCase(pending.getUsername())) {

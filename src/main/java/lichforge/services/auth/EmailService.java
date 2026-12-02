@@ -106,7 +106,7 @@ public class EmailService {
                 
                           <!-- aviso na chapa fria do site -->
                           <div style="margin:0 0 22px; padding:13px 16px; background-color:#10222d; border:1px solid #3f7f9e; color:#dcf2fb; font-size:15px; line-height:22px;">
-                            O link vale por 24 horas. Se você não fez esse cadastro, é só ignorar este e-mail: nenhuma conta será criada.
+                            Se você não fez esse cadastro, é só ignorar este e-mail: nenhuma conta será criada.
                           </div>
                 
                           <!-- o endereço inteiro, para quem não consegue clicar no botão -->
