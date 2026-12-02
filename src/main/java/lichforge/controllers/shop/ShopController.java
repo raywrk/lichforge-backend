@@ -59,7 +59,7 @@ public class ShopController {
     @GetMapping("/atualizar-vip")
     public ResponseEntity<?> getAtualizarVip() {
         try {
-            return ResponseEntity.ok(azerothSoapService.executeCommand("svipreload"));
+            return ResponseEntity.ok(azerothSoapService.reloadVip());
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", "Erro ao recarregar o VIP."));
         }

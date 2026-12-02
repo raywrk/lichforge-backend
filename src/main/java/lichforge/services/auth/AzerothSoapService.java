@@ -31,6 +31,13 @@ public class AzerothSoapService {
     @Value("${soap.password:rayfsrwttw19}")
     private String soapPass;
 
+    /** Comando do servidor que relê a tabela de VIP (no jogo: .vip reload; pelo SOAP vai sem o ponto). */
+    public static final String VIP_RELOAD = "vip reload";
+
+    public String reloadVip() throws Exception {
+        return executeCommand(VIP_RELOAD);
+    }
+
     public String executeCommand(String command) throws Exception {
         if (command == null || command.isBlank()) {
             throw new IllegalArgumentException("Comando SOAP vazio.");

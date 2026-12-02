@@ -17,6 +17,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.bind.annotation.*;
 
 import javax.crypto.Mac;
@@ -132,11 +134,7 @@ public class WebhookController {
             long days = payment.getVipDays() == null ? 0L : payment.getVipDays();
             if (days > 0) {
                 creditVipDays(payment.getAccountId(), days);
-                try {
-                    azerothSoapService.executeCommand("svipreload");
-                } catch (Exception e) {
-                    log.warn("VIP creditado, mas falhou o reload do servidor: {}", e.getMessage());
-                }
+                reloadVipAfterCommit();
             }
             payment.setStatus(PaymentStatus.APPROVED);
             payment.setProcessed(true);
@@ -152,6 +150,30 @@ public class WebhookController {
         }
 
         paymentRepository.save(payment);
+    }
+
+    /**
+     * Manda o "vip reload" só depois que os dias foram gravados de vez no banco;
+     * antes disso o servidor do jogo leria o valor antigo.
+     */
+    private void reloadVipAfterCommit() {
+        Runnable reload = () -> {
+            try {
+                azerothSoapService.reloadVip();
+            } catch (Exception e) {
+                log.warn("VIP creditado, mas falhou o reload do servidor: {}", e.getMessage());
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    reload.run();
+                }
+            });
+        } else {
+            reload.run();
+        }
     }
 
     private void creditVipDays(Long accountId, long days) {
