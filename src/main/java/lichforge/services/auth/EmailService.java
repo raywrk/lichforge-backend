@@ -24,8 +24,21 @@ public class EmailService {
     @Value("${site.confirm.url:http://localhost:4200/confirmar-conta}")
     private String confirmUrl;
 
+    /** Endereço do site, sem barra no fim: logo e botões dos e-mails. */
+    @Value("${site.url:https://www.lichforge.com.br}")
+    private String siteUrl;
+
+    /** Cliente web do jogo, para o "Jogar agora" do e-mail de boas-vindas. */
+    @Value("${site.play.url:https://play.lichforge.com.br/}")
+    private String playUrl;
+
     public EmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
+    }
+
+    /** Depois da confirmação: a conta já existe no jogo e o login está liberado. */
+    public void sendWelcome(String toEmail, String username) {
+        sendHtml(toEmail, "Sua conta está pronta - LichForge", buildWelcomeHtml(username));
     }
 
     public void sendConfirmation(String toEmail, String username, String token) {
@@ -48,7 +61,8 @@ public class EmailService {
             helper.setFrom(new InternetAddress(fromEmail, fromName));
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(htmlBody, true);
+            // {siteUrl} aparece no logo e nos botões de todos os modelos
+            helper.setText(htmlBody.replace("{siteUrl}", escapeHtml(stripSlash(siteUrl))), true);
 
             mailSender.send(message);
         } catch (Exception e) {
@@ -207,6 +221,59 @@ public class EmailService {
                 """
         .replace("{username}", u)
         .replace("{password}", p);
+    }
+
+    private String buildWelcomeHtml(String username) {
+        return """
+                <!-- LichForge · e-mail de boas-vindas, enviado quando a conta é confirmada. Campos entre chaves: username, playUrl e siteUrl. -->
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&amp;family=New+Rocker&amp;display=swap">
+                <div lang="pt-BR" style="margin:0; padding:32px 12px; background-color:#0a0d11;">
+                  <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+                  <div style="max-width:600px; margin:0 auto; background-color:#12171c; border:1px solid #05070a; font-family:'Alegreya Sans', 'Segoe UI', Arial, Helvetica, sans-serif;">
+
+                    <div style="padding:26px 16px 22px; text-align:center; background-color:#0e1317; border-bottom:3px solid #b9420c;">
+                      <a href="{siteUrl}" style="text-decoration:none;"><img src="https://www.lichforge.com.br/arte/logo-720.avif" width="296" height="104" alt="LichForge" style="display:inline-block; width:296px; height:104px; border:0; outline:none; color:#f1c768; font-family:Georgia, 'Times New Roman', serif; font-size:30px; font-weight:bold; line-height:104px;"></a>
+                    </div>
+
+                    <div style="padding:30px 28px 4px; color:#e9e1cf; font-size:17px; line-height:26px;">
+                      <h1 style="margin:0 0 18px; font-family:'New Rocker', Georgia, 'Times New Roman', serif; font-size:31px; line-height:38px; font-weight:normal; color:#f1c768;">Sua conta está pronta!</h1>
+
+                      <p style="margin:0 0 18px;">E-mail confirmado. A sua conta já existe no LichForge e você já pode entrar no jogo com este login:</p>
+
+                      <!-- o login na plaqueta de aço, igual ao e-mail de confirmação -->
+                      <div style="margin:0 0 22px; padding:3px; background-color:#05070a;">
+                        <div style="padding:16px 14px 14px; text-align:center; background-color:#1c242a; border:1px solid #4a5761;">
+                          <span style="font-family:'New Rocker', Georgia, 'Times New Roman', serif; font-size:30px; line-height:36px; font-weight:bold; letter-spacing:3px; text-transform:uppercase; color:#dceaf2;">{username}</span>
+                        </div>
+                      </div>
+
+                      <p style="margin:0 0 22px;">A senha é a mesma que você escolheu no cadastro, e vale no navegador, no celular e no PC.</p>
+
+                      <div style="margin:0 0 14px; text-align:center;">
+                        <a href="{playUrl}" style="display:inline-block; padding:14px 34px 12px; background-color:#e0a645; border:1px solid #05070a; border-bottom:4px solid #a9691f; border-radius:3px; color:#2a1605; font-size:17px; line-height:22px; font-weight:bold; text-decoration:none;">Jogar agora</a>
+                      </div>
+                      <p style="margin:0 0 28px; text-align:center; font-size:15px; line-height:22px;">
+                        Prefere instalar? <a href="{siteUrl}/download" style="color:#ffd48a; font-weight:bold;">Baixe o jogo para PC ou celular</a>.
+                      </p>
+
+                      <div style="margin:0 0 28px; padding:13px 16px; background-color:#10222d; border:1px solid #3f7f9e; color:#dcf2fb; font-size:15px; line-height:22px;">
+                        Seus dados, personagens e dias de VIP ficam em <a href="{siteUrl}/conta" style="color:#ffffff; font-weight:bold;">Minha conta</a>. A equipe do LichForge nunca pede a sua senha.
+                      </div>
+                    </div>
+
+                    <div style="padding:16px 28px 22px; border-top:1px solid #232b32; color:#8d9aa4; font-size:13px; line-height:19px;">
+                      <strong style="color:#cfc6b3;">LichForge</strong> &middot; e-mail automático, não precisa responder.
+                    </div>
+                  </div>
+                  <!--[if mso]></td></tr></table><![endif]-->
+                </div>
+                """
+        .replace("{username}", escapeHtml(username))
+        .replace("{playUrl}", escapeHtml(playUrl));
+    }
+
+    private static String stripSlash(String url) {
+        return url == null ? "" : url.replaceAll("/+$", "");
     }
 
     private String escapeHtml(String s) {

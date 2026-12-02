@@ -3,6 +3,9 @@ package lichforge.services.auth;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import lombok.extern.slf4j.Slf4j;
 import lichforge.domain.auth.Account;
 import lichforge.domain.auth.AccountPending;
 import lichforge.domain.auth.AccountVip;
@@ -23,6 +26,7 @@ import java.util.Base64;
 import java.util.Locale;
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class AccountService {
 
@@ -185,7 +189,32 @@ public class AccountService {
         referralService.creditOnConfirm(account.getId(), pending.getReferralCode());
 
         pendingRepository.delete(pending);
+        sendWelcomeAfterCommit(account.getEmail(), account.getUsername());
         return "Conta confirmada com sucesso! Você já pode logar no jogo.";
+    }
+
+    /**
+     * Boas-vindas só depois que a conta foi gravada de vez; se o e-mail falhar,
+     * a confirmação continua valendo e o erro fica só no log.
+     */
+    private void sendWelcomeAfterCommit(String email, String username) {
+        Runnable send = () -> {
+            try {
+                emailService.sendWelcome(email, username);
+            } catch (Exception e) {
+                log.warn("Conta {} confirmada, mas o e-mail de boas-vindas falhou: {}", username, e.getMessage());
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    send.run();
+                }
+            });
+        } else {
+            send.run();
+        }
     }
 
     /**
