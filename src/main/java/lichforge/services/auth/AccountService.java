@@ -22,6 +22,7 @@ import lichforge.exceptions.RegraNegocioException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import org.springframework.beans.factory.annotation.Value;
 import java.util.Base64;
 import java.util.Locale;
 import java.util.Optional;
@@ -37,6 +38,11 @@ public class AccountService {
     private final TurnstileService turnstileService;
     private final EmailService emailService;
     private final ReferralService referralService;
+    private final AzerothSoapService azerothSoapService;
+
+    /** Dias de VIP que toda conta nova ganha ao confirmar o e-mail (0 desliga). */
+    @Value("${account.welcome.vip-days:5}")
+    private int welcomeVipDays;
 
     private static final String ALPHANUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final int PASSWORD_LENGTH = 10;
@@ -48,7 +54,8 @@ public class AccountService {
                           AccountVipRepository accountVipRepository,
                           RealmCharactersRepository realmCharactersRepository,
                           TurnstileService turnstileService, EmailService emailService,
-                          ReferralService referralService) {
+                          ReferralService referralService,
+                          AzerothSoapService azerothSoapService) {
         this.accountRepository = accountRepository;
         this.pendingRepository = pendingRepository;
         this.accountVipRepository = accountVipRepository;
@@ -56,6 +63,7 @@ public class AccountService {
         this.turnstileService = turnstileService;
         this.emailService = emailService;
         this.referralService = referralService;
+        this.azerothSoapService = azerothSoapService;
     }
 
     private String generateToken() {
@@ -176,41 +184,60 @@ public class AccountService {
         realmCharacters.setNumChars(0);
         realmCharactersRepository.save(realmCharacters);
 
+        // Presente de boas-vindas: a conta já nasce com alguns dias de VIP.
+        int bonusDays = Math.max(0, welcomeVipDays);
         AccountVip accountVip = new AccountVip();
         accountVip.setId(account.getId());
-        // Por enquanto a conta entra sem dias VIP.
-        accountVip.setSubscriptionDate(Instant.now().getEpochSecond());
+        accountVip.setSubscriptionDate(Instant.now().getEpochSecond() + bonusDays * 86_400L);
         accountVipRepository.save(accountVip);
 
         // Indicador ganha VIP somente aqui: conta nova confirmada, uma vez por indicado.
         referralService.creditOnConfirm(account.getId(), pending.getReferralCode());
 
         pendingRepository.delete(pending);
-        sendWelcomeAfterCommit(account.getEmail(), account.getUsername());
-        return "Conta confirmada com sucesso! Você já pode logar no jogo.";
+        sendWelcomeAfterCommit(account.getEmail(), account.getUsername(), bonusDays);
+        // um reload só cobre o bônus da conta nova e os dias do indicador, se houver
+        reloadVipAfterCommit();
+        return bonusDays > 0
+                ? "Conta confirmada com sucesso! Você ganhou " + bonusDays + " dias de VIP e já pode logar no jogo."
+                : "Conta confirmada com sucesso! Você já pode logar no jogo.";
     }
 
     /**
      * Boas-vindas só depois que a conta foi gravada de vez; se o e-mail falhar,
      * a confirmação continua valendo e o erro fica só no log.
      */
-    private void sendWelcomeAfterCommit(String email, String username) {
-        Runnable send = () -> {
+    private void sendWelcomeAfterCommit(String email, String username, int vipDays) {
+        afterCommit(() -> {
             try {
-                emailService.sendWelcome(email, username);
+                emailService.sendWelcome(email, username, vipDays);
             } catch (Exception e) {
                 log.warn("Conta {} confirmada, mas o e-mail de boas-vindas falhou: {}", username, e.getMessage());
             }
-        };
+        });
+    }
+
+    /** "vip reload" no servidor do jogo depois que os dias foram gravados de vez. */
+    private void reloadVipAfterCommit() {
+        afterCommit(() -> {
+            try {
+                azerothSoapService.reloadVip();
+            } catch (Exception e) {
+                log.warn("Conta confirmada, mas falhou o vip reload do servidor: {}", e.getMessage());
+            }
+        });
+    }
+
+    private static void afterCommit(Runnable task) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    send.run();
+                    task.run();
                 }
             });
         } else {
-            send.run();
+            task.run();
         }
     }
 

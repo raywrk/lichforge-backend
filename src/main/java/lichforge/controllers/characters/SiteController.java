@@ -27,12 +27,16 @@ import lichforge.services.auth.AccountVipService;
 import lichforge.services.auth.PaymentService;
 import lichforge.services.auth.ReferralService;
 import lichforge.services.characters.PlayerCharacterService;
+import lichforge.services.characters.RankingService;
+import org.springframework.http.CacheControl;
+import org.springframework.web.bind.annotation.PathVariable;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @RestController
@@ -45,6 +49,7 @@ public class SiteController {
     private final PlayerCharacterService playerCharacterService;
     private final ReferralService referralService;
     private final PaymentService paymentService;
+    private final RankingService rankingService;
 
     @PostMapping("/wotlk/register")
     public ResponseEntity<?> registerNew(@RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
@@ -109,6 +114,26 @@ public class SiteController {
     @GetMapping("/wotlk/vip/packages")
     public ResponseEntity<List<VipPackageResponse>> vipPackages() {
         return ResponseEntity.ok(paymentService.listActivePackages());
+    }
+
+    /**
+     * Rankings públicos: 1v1, 2v2, 3v3, kills e guilds. Lista fixa (top 50) guardada em memória;
+     * o Cache-Control deixa o navegador e o Cloudflare segurarem a resposta pelo mesmo tempo.
+     */
+    @GetMapping("/wotlk/ranking/{type}")
+    public ResponseEntity<?> ranking(@PathVariable("type") String type) {
+        if (!RankingService.TYPES.contains(type)) {
+            return ResponseEntity.badRequest().body(new ErrorResponse("Ranking desconhecido."));
+        }
+        try {
+            return ResponseEntity.ok()
+                    .cacheControl(CacheControl.maxAge(rankingService.cacheSeconds(), TimeUnit.SECONDS).cachePublic())
+                    .body(rankingService.get(type));
+        } catch (Exception e) {
+            log.error("Falha ao montar o ranking {}", type, e);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(new ErrorResponse("O ranking não está disponível agora."));
+        }
     }
 
     /** Abre o pagamento no Mercado Pago para a conta logada e devolve o endereço do checkout. */

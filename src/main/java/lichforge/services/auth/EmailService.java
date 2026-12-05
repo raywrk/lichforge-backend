@@ -37,8 +37,8 @@ public class EmailService {
     }
 
     /** Depois da confirmação: a conta já existe no jogo e o login está liberado. */
-    public void sendWelcome(String toEmail, String username) {
-        sendHtml(toEmail, "Sua conta está pronta - LichForge", buildWelcomeHtml(username));
+    public void sendWelcome(String toEmail, String username, int vipDays) {
+        sendHtml(toEmail, "Sua conta está pronta - LichForge", buildWelcomeHtml(username, vipDays));
     }
 
     public void sendConfirmation(String toEmail, String username, String token) {
@@ -223,7 +223,7 @@ public class EmailService {
         .replace("{password}", p);
     }
 
-    private String buildWelcomeHtml(String username) {
+    private String buildWelcomeHtml(String username, int vipDays) {
         return """
                 <!-- LichForge · e-mail de boas-vindas, enviado quando a conta é confirmada. Campos entre chaves: username, playUrl e siteUrl. -->
                 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&amp;family=New+Rocker&amp;display=swap">
@@ -248,7 +248,7 @@ public class EmailService {
                       </div>
 
                       <p style="margin:0 0 22px;">A senha é a mesma que você escolheu no cadastro, e vale no navegador, no celular e no PC.</p>
-
+{vipBonus}
                       <div style="margin:0 0 14px; text-align:center;">
                         <a href="{playUrl}" style="display:inline-block; padding:14px 34px 12px; background-color:#e0a645; border:1px solid #05070a; border-bottom:4px solid #a9691f; border-radius:3px; color:#2a1605; font-size:17px; line-height:22px; font-weight:bold; text-decoration:none;">Jogar agora</a>
                       </div>
@@ -268,8 +268,19 @@ public class EmailService {
                   <!--[if mso]></td></tr></table><![endif]-->
                 </div>
                 """
+        .replace("{vipBonus}", vipDays > 0 ? welcomeVipHtml(vipDays) : "")
         .replace("{username}", escapeHtml(username))
         .replace("{playUrl}", escapeHtml(playUrl));
+    }
+
+    /** Faixa dourada do presente de boas-vindas, só quando a conta ganhou dias de VIP. */
+    private static String welcomeVipHtml(int vipDays) {
+        String dias = vipDays == 1 ? "1 dia" : vipDays + " dias";
+        return """
+                      <div style="margin:0 0 24px; padding:14px 16px; background-color:#2a1f0c; border:1px solid #a9691f; color:#ffe6a0; font-size:16px; line-height:23px; text-align:center;">
+                        <strong style="color:#f1c768;">Presente de boas-vindas:</strong> sua conta já começa com <strong style="color:#ffffff;">%s de VIP</strong>, por nossa conta.
+                      </div>
+                """.formatted(dias);
     }
 
     private static String stripSlash(String url) {
