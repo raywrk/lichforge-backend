@@ -24,7 +24,7 @@ public class ReferralService {
     private final AccountVipService accountVipService;
 
     /** Dias ganhos pelo indicador a cada amigo que confirma o cadastro. */
-    @Value("${referral.reward.vip-days:5}")
+    @Value("${referral.reward.vip-days:1}")
     private int rewardVipDays;
 
     // sem I, O, 0 e 1 para o código ser fácil de ler e digitar
