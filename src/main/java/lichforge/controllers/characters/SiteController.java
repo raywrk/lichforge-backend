@@ -28,6 +28,7 @@ import lichforge.services.auth.PaymentService;
 import lichforge.services.auth.ReferralService;
 import lichforge.services.characters.PlayerCharacterService;
 import lichforge.services.characters.RankingService;
+import lichforge.services.characters.UnstuckService;
 import org.springframework.http.CacheControl;
 import org.springframework.web.bind.annotation.PathVariable;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +51,7 @@ public class SiteController {
     private final ReferralService referralService;
     private final PaymentService paymentService;
     private final RankingService rankingService;
+    private final UnstuckService unstuckService;
 
     @PostMapping("/wotlk/register")
     public ResponseEntity<?> registerNew(@RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
@@ -89,6 +91,25 @@ public class SiteController {
     @GetMapping("/wotlk/account/characters")
     public ResponseEntity<?> characters() {
         return ResponseEntity.ok(playerCharacterService.listByAccount(currentAccount().getId()));
+    }
+
+    /**
+     * Destrava um personagem da conta logada: leva para a pedra de regresso e ressuscita se estiver morto.
+     * Só com o personagem deslogado; há uma espera entre usos (unstuck.cooldown-minutes).
+     */
+    @PostMapping("/wotlk/account/characters/{guid}/unstuck")
+    public ResponseEntity<?> unstuck(@PathVariable("guid") long guid) {
+        Account account = currentAccount();
+        try {
+            UnstuckService.Result r = unstuckService.unstuck(account.getId(), guid);
+            return ResponseEntity.ok(Map.of("message", r.message(), "revived", r.revived()));
+        } catch (RegraNegocioException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+        } catch (Exception e) {
+            log.error("Falha no unstuck do personagem {}", guid, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Não foi possível destravar agora. Tente de novo em instantes."));
+        }
     }
 
     /** Código, link e estatísticas de indicação da conta logada. */
