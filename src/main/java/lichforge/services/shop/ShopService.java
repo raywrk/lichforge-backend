@@ -46,6 +46,7 @@ public class ShopService {
     private final AccountVipService accountVipService;
     private final NoticeRepository noticeRepository;
     private final MailDeliveryService mailDeliveryService;
+    private final MobDropQuery mobDropQuery;
 
     @Value("${shop.mail.subject:Encomenda da Loja: LichForge}")
     private String mailSubject;
@@ -99,7 +100,7 @@ public class ShopService {
             throw new RegraNegocioException("Informe pelo menos 6 caracteres para pesquisar o mob.");
         }
 
-        List<DropMobItemResponse> drops = itemRepository.findDropsByMobName(nome.trim());
+        List<DropMobItemResponse> drops = mobDropQuery.byMobName(nome.trim());
         if (drops.isEmpty()) {
             throw new RegraNegocioException("Nenhum drop encontrado para o mob informado.");
         }

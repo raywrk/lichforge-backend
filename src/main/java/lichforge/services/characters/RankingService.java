@@ -1,6 +1,7 @@
 package lichforge.services.characters;
 
 import lichforge.dto.RankingResponse;
+import lichforge.infra.config.DbSchemas;
 import lichforge.dto.RankingResponse.ArenaEntry;
 import lichforge.dto.RankingResponse.ArenaMember;
 import lichforge.dto.RankingResponse.GuildEntry;
@@ -41,6 +42,8 @@ public class RankingService {
     private static final String NOT_BOT = "a.username NOT LIKE '%WTBRGVR%'";
 
     private final NamedParameterJdbcTemplate jdbc;
+    /** auth.account com o nome do banco auth da URL (auth em produção, acore_auth no local). */
+    private final String account;
     private final long cacheMillis;
     private final Map<String, Integer> arenaTypes;
 
@@ -49,8 +52,10 @@ public class RankingService {
 
     public RankingService(@Qualifier("charactersDataSource") DataSource dataSource,
                           @Value("${ranking.cache-seconds:300}") long cacheSeconds,
-                          @Value("${ranking.arena.type-1v1:1}") int type1v1) {
+                          @Value("${ranking.arena.type-1v1:1}") int type1v1,
+                          DbSchemas schemas) {
         this.jdbc = new NamedParameterJdbcTemplate(dataSource);
+        this.account = schemas.auth() + ".account";
         this.cacheMillis = Math.max(30, cacheSeconds) * 1000L;
         this.arenaTypes = Map.of("1v1", type1v1, "2v2", 2, "3v3", 3);
     }
@@ -103,11 +108,11 @@ public class RankingService {
                 SELECT t.arenaTeamId, t.name, t.rating, t.seasonGames, t.seasonWins
                 FROM arena_team t
                 JOIN characters cap ON cap.guid = t.captainGuid
-                JOIN acore_auth.account a ON a.id = cap.account
+                JOIN %s a ON a.id = cap.account
                 WHERE t.type = :type AND t.seasonGames > 0 AND %s
                 ORDER BY t.rating DESC, t.seasonWins DESC, t.arenaTeamId
                 LIMIT :limit
-                """.formatted(NOT_BOT),
+                """.formatted(account, NOT_BOT),
                 new MapSqlParameterSource().addValue("type", arenaType).addValue("limit", LIMIT),
                 (rs, i) -> new Team(rs.getInt(1), rs.getString(2), rs.getInt(3), rs.getInt(4), rs.getInt(5)));
 
@@ -143,13 +148,13 @@ public class RankingService {
         jdbc.query("""
                 SELECT c.name, c.race, c.class, c.level, c.totalKills, g.name
                 FROM characters c
-                JOIN acore_auth.account a ON a.id = c.account
+                JOIN %s a ON a.id = c.account
                 LEFT JOIN guild_member gm ON gm.guid = c.guid
                 LEFT JOIN guild g ON g.guildid = gm.guildid
                 WHERE c.totalKills > 0 AND %s
                 ORDER BY c.totalKills DESC, c.name
                 LIMIT :limit
-                """.formatted(NOT_BOT),
+                """.formatted(account, NOT_BOT),
                 new MapSqlParameterSource("limit", LIMIT),
                 rs -> {
                     out.add(new KillsEntry(out.size() + 1,
@@ -167,14 +172,14 @@ public class RankingService {
                 SELECT g.name, l.name, l.race, COUNT(c.guid), COALESCE(SUM(c.totalKills), 0) AS kills
                 FROM guild g
                 JOIN characters l ON l.guid = g.leaderguid
-                JOIN acore_auth.account a ON a.id = l.account
+                JOIN %s a ON a.id = l.account
                 JOIN guild_member gm ON gm.guildid = g.guildid
                 JOIN characters c ON c.guid = gm.guid
                 WHERE %s
                 GROUP BY g.guildid, g.name, l.name, l.race
                 ORDER BY kills DESC, COUNT(c.guid) DESC, g.name
                 LIMIT :limit
-                """.formatted(NOT_BOT),
+                """.formatted(account, NOT_BOT),
                 new MapSqlParameterSource("limit", LIMIT),
                 rs -> {
                     out.add(new GuildEntry(out.size() + 1, rs.getString(1), rs.getString(2), rs.getInt(3),
