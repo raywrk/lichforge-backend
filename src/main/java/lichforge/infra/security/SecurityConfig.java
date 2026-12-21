@@ -39,6 +39,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/auth/login", "/site/wotlk/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login-desktop").permitAll()
+                        // Launcher desktop: info, Armory e World Database são públicos; o resto de /launcher/v1 exige token.
+                        .requestMatchers(HttpMethod.GET, "/launcher/v1/info", "/launcher/v1/armory", "/launcher/v1/database").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/forgot-password", "/site/wotlk/forgot-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/site/wotlk/account", "/site/wotlk/account/**",
                                 "/site/wotlk/referral/me").authenticated()
