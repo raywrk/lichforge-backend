@@ -22,7 +22,10 @@ public class CorsConfig {
                 "http://localhost:4200",
                 "http://localhost:4201",
                 "https://lichforge.com.br",
-                "https://www.lichforge.com.br"
+                "https://www.lichforge.com.br",
+                // Launcher desktop (Tauri): origem da janela no Windows e no macOS/Linux.
+                "http://tauri.localhost",
+                "tauri://localhost"
         ));
 
         configuration.setAllowedMethods(List.of(

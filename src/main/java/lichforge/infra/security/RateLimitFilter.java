@@ -138,7 +138,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return 3;
         }
         // login
-        if (path.equals("/api/auth/login")) {
+        // /auth/login-desktop (launcher) não tem captcha: o limite é a única proteção contra tentativa de senha.
+        if (path.equals("/api/auth/login") || path.equals("/auth/login-desktop")) {
             return 5;
         }
         return 0;
