@@ -15,6 +15,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.List;
 
 @Component
 public class SecurityFilter extends OncePerRequestFilter {
@@ -22,6 +23,8 @@ public class SecurityFilter extends OncePerRequestFilter {
     TokenService tokenService;
     @Autowired
     AccountRepository accountRepository;
+    @Autowired
+    AdminAccess adminAccess;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -31,7 +34,10 @@ public class SecurityFilter extends OncePerRequestFilter {
         if (email != null) {
             Account account = accountRepository.findByEmailIgnoreCase(email).orElse(null);
             if (account != null) {
-                var authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"));
+                // GM 2+ (account_access) também ganha ROLE_ADMIN: painel de notícias.
+                var authorities = adminAccess.isAdmin(account.getId())
+                        ? List.of(new SimpleGrantedAuthority("ROLE_USER"), new SimpleGrantedAuthority("ROLE_ADMIN"))
+                        : Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"));
                 var authentication = new UsernamePasswordAuthenticationToken(account, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             } else {

@@ -37,10 +37,13 @@ public class SecurityConfig {
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
+                        // Painel de notícias: só GM 2+ (ROLE_ADMIN). Fica ANTES do "/site/**" liberado lá embaixo.
+                        .requestMatchers("/site/wotlk/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/auth/login", "/site/wotlk/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login-desktop").permitAll()
                         // Launcher desktop: info, Armory e World Database são públicos; o resto de /launcher/v1 exige token.
-                        .requestMatchers(HttpMethod.GET, "/launcher/v1/info", "/launcher/v1/armory", "/launcher/v1/database").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/launcher/v1/info", "/launcher/v1/armory", "/launcher/v1/database",
+                                "/launcher/v1/news.json").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/forgot-password", "/site/wotlk/forgot-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/site/wotlk/account", "/site/wotlk/account/**",
                                 "/site/wotlk/referral/me").authenticated()
