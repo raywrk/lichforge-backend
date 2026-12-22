@@ -58,6 +58,13 @@ public class NoticiasController {
         return ResponseEntity.ok().cacheControl(CacheControl.maxAge(60, TimeUnit.SECONDS).cachePublic()).body(corpo);
     }
 
+    /** Notas de atualização do launcher (notícias da categoria "Atualização"). */
+    @GetMapping(value = "/launcher/v1/patchnotes.md", produces = "text/markdown;charset=UTF-8")
+    public ResponseEntity<String> notas() {
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(60, TimeUnit.SECONDS).cachePublic())
+                .body(service.notasDeAtualizacao());
+    }
+
     /**
      * Página pequena com Open Graph: é o link que vai no WhatsApp e no Discord, para aparecer
      * a foto, o título e o resumo. Quem clica é levado para a notícia no site.

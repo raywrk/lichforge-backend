@@ -53,6 +53,35 @@ public class NoticiasService {
         return repo.findPublicadas(agora(), PageRequest.of(0, n));
     }
 
+    /**
+     * Notas de atualização do launcher: as notícias publicadas da categoria "Atualização",
+     * no formato que o launcher lê ("## Título | AAAA-MM-DD" e o texto em markdown embaixo).
+     */
+    public String notasDeAtualizacao() {
+        StringBuilder md = new StringBuilder("# Notas de atualização\n\n");
+        for (Notice n : repo.findPublicadas(agora(), PageRequest.of(0, 50))) {
+            if (!ehAtualizacao(n.getCategory())) continue;
+            String titulo = n.getTitle() == null ? "Atualização" : n.getTitle().replace('|', '/').replace('\n', ' ').trim();
+            md.append("## ").append(titulo);
+            if (n.getPublishedAt() != null) md.append(" | ").append(n.getPublishedAt().toLocalDate());
+            md.append("\n\n");
+            if (n.getSummary() != null && !n.getSummary().isBlank()) md.append(n.getSummary().trim()).append("\n\n");
+            if (n.getBody() != null && !n.getBody().isBlank()) {
+                // "#"/"##" dentro do texto viram "###" para não quebrar a separação das notas.
+                md.append(n.getBody().replace("\r", "").replaceAll("(?m)^#{1,2}[ \t]+", "### ").trim()).append("\n\n");
+            }
+            md.append("[Ver no site](").append(linkSite(n)).append(")\n\n");
+        }
+        return md.toString();
+    }
+
+    private static boolean ehAtualizacao(String categoria) {
+        if (categoria == null) return false;
+        String c = java.text.Normalizer.normalize(categoria, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT).trim();
+        return c.startsWith("atualiza") || c.equals("patch") || c.startsWith("notas");
+    }
+
     public Optional<Notice> publicada(long id) {
         return repo.findById(id).filter(n -> n.isPublicada() && n.getPublishedAt() != null && !n.getPublishedAt().isAfter(agora()));
     }
