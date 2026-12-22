@@ -187,7 +187,7 @@ public class LauncherSocialService {
                 + characters + ".characters c JOIN account a ON a.id = c.account "
                 + "WHERE c.name LIKE :q AND c.deleteDate IS NULL AND c.account <> :me AND a.username NOT LIKE :bot "
                 + "ORDER BY (c.name = :exact) DESC, c.level DESC, c.name LIMIT 8",
-                new MapSqlParameterSource("q", q.replace("\\", "") + "%").addValue("exact", q).addValue("me", me).addValue("bot", BOT));
+                new MapSqlParameterSource("q", wowName(q) + "%").addValue("exact", wowName(q)).addValue("me", me).addValue("bot", BOT));
         Set<Long> friends = new HashSet<>(jdbc.queryForList("SELECT friend_id FROM launcher_friend WHERE account_id = :me",
                 new MapSqlParameterSource("me", me), Long.class));
         Set<Long> sent = new HashSet<>(jdbc.queryForList("SELECT to_id FROM launcher_friend_request WHERE from_id = :me",
@@ -333,6 +333,7 @@ public class LauncherSocialService {
         if (name.startsWith("@")) name = name.substring(1);
         if (name.startsWith("#")) return findRelated(me, name);
         if (name.isEmpty() || name.length() > 12) throw new RegraNegocioException("Digite o nome de um personagem.");
+        name = wowName(name); // characters.name é case-sensitive (utf8mb4_bin) e o jogo guarda "Nyne"
         List<Long> found = jdbc.queryForList("SELECT c.account FROM " + characters + ".characters c JOIN account a ON a.id = c.account "
                         + "WHERE c.name = :n AND c.deleteDate IS NULL AND a.username NOT LIKE :bot LIMIT 1",
                 new MapSqlParameterSource("n", name).addValue("bot", BOT), Long.class);
@@ -355,9 +356,24 @@ public class LauncherSocialService {
     private long friendOrFail(long me, String name) {
         String n = name == null ? "" : name.strip();
         if (n.toLowerCase(Locale.ROOT).startsWith("dm:")) n = n.substring(3);
+        if (n.startsWith("@")) n = n.substring(1);
+        // A janela de chat manda o nome em minúsculas ("dm:nyne"): procura primeiro entre os amigos, sem diferenciar maiúsculas.
+        List<Long> friendIds = jdbc.queryForList("SELECT friend_id FROM launcher_friend WHERE account_id = :me",
+                new MapSqlParameterSource("me", me), Long.class);
+        for (Identity f : identities(friendIds).values()) {
+            if (f.key().equalsIgnoreCase(n)) return f.accountId();
+        }
         long other = findRelated(me, n);
         if (!isFriend(me, other)) throw new RegraNegocioException("Vocês ainda não são amigos.");
         return other;
+    }
+
+    /** Nome no formato do jogo: primeira letra maiúscula, o resto minúsculo ("nYNE" -> "Nyne"). */
+    static String wowName(String raw) {
+        String n = raw == null ? "" : raw.strip();
+        if (n.isEmpty()) return n;
+        int first = n.offsetByCodePoints(0, 1);
+        return n.substring(0, first).toUpperCase(Locale.ROOT) + n.substring(first).toLowerCase(Locale.ROOT);
     }
 
     private boolean isFriend(long a, long b) {
